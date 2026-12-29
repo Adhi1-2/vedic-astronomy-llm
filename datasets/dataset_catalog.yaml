@@ -1,0 +1,250 @@
+# Approved & Candidate Vedic Astronomy Dataset Catalog
+# Status meanings:
+#   approved        -> Verified open / public-domain license, safe for automated download
+#   review_required -> License missing/ambiguous or mixed astrology/astronomy; DO NOT auto-download
+#   reference_only  -> Code/reference implementation or academic portal; use selectively after review
+
+version: "0.1.0"
+last_updated: "2026-12-29"
+
+sources:
+  - id: "surya_siddhanta_burgess_1860"
+    name: "Translation of the Sūrya-Siddhānta (Ebenezer Burgess, 1860)"
+    url: "https://archive.org/details/in.ernet.dli.2015.96668"
+    download_urls:
+      - "https://archive.org/download/in.ernet.dli.2015.96668/2015.96668.Translation-Of-The-Surya-siddhanta_djvu.txt"
+    type: "primary_translation"
+    category: "classical_siddhanta"
+    language: ["en", "sa-IAST"]
+    records_estimate: "~14 chapters, ~500 verses + extensive commentary"
+    format: "djvu.txt / pdf"
+    license: "Public Domain"
+    commercial_use: "Allowed (published 1860, pre-1929 US PD)"
+    quality: "medium (OCR scan; requires noise filtering & Devanagari/IAST cleanup)"
+    relevance: "critical"
+    status: "approved"
+    notes: "Primary English reference for Surya Siddhanta mean motions, epicycles, eclipses, and Panchanga constants."
+
+  - id: "surya_siddhanta_gangooly_1935"
+    name: "Translation of the Sūrya-Siddhānta (1935 Calcutta Univ. Reprint, ed. P. Gangooly)"
+    url: "https://archive.org/details/in.ernet.dli.2015.69065"
+    download_urls: []
+    type: "primary_translation"
+    category: "classical_siddhanta"
+    language: ["en", "sa-IAST"]
+    records_estimate: "~400+ pages"
+    format: "pdf / abbyy gz"
+    license: "Public Domain / Verify non-US status before commercial redistribution"
+    commercial_use: "Verify local jurisdiction (1935 reprint of 1860 work with new intro notes)"
+    quality: "medium (OCR)"
+    relevance: "high"
+    status: "review_required"
+    notes: "Contains introductory notes by P. Gangooly; prefer 1860 Burgess edition for unrestricted redistribution."
+
+  - id: "panchasiddhantika_thibaut_1889"
+    name: "The Pañcasiddhāntikā of Varāhamihira (G. Thibaut & S. Dvivedi, 1889)"
+    url: "https://archive.org/details/in.ernet.dli.2015.110157"
+    download_urls: []
+    type: "primary_translation"
+    category: "classical_siddhanta"
+    language: ["en", "sa"]
+    records_estimate: "5 siddhantas summarized (~200+ pages)"
+    format: "pdf / txt"
+    license: "Public Domain"
+    commercial_use: "Allowed (published 1889)"
+    quality: "medium (19th-century scan OCR; verify exact download filename on archive.org metadata API)"
+    relevance: "critical"
+    status: "approved"
+    notes: "Covers Paitamaha, Vasistha, Romaka, Paulisa, and old Saura Siddhantas."
+
+  - id: "aryabhatiya_clark_1930"
+    name: "The Āryabhaṭīya of Āryabhaṭa (tr. Walter Eugene Clark, 1930)"
+    url: "https://archive.org/details/The_Aryabhatiya_of_Aryabhata_Clark_1930"
+    download_urls: []
+    type: "primary_translation"
+    category: "classical_siddhanta"
+    language: ["en", "sa-IAST"]
+    records_estimate: "4 padas (121 verses) + notes (~120 pages)"
+    format: "pdf / djvu.txt"
+    license: "Public Domain in US (1930 Univ. of Chicago Press; check renewal/jurisdiction)"
+    commercial_use: "Verify jurisdiction; safe for US public domain & research"
+    quality: "medium (OCR)"
+    relevance: "critical"
+    status: "review_required"
+    notes: "Key source for Gitikapada, Ganitapada, Kalakriyapada, and Golapada."
+
+  - id: "siddhanta_shiromani_sastri_1861"
+    name: "English Translation of the Sūrya Siddhānta and Siddhānta Śiromaṇi (B. D. Sastri & L. Wilkinson, 1861)"
+    url: "https://en.wikisource.org/wiki/Index:English_translation_of_the_Surya_Siddhanta_and_the_Siddhanta_Siromani_by_Sastri,_1861.djvu"
+    download_urls: []
+    type: "primary_translation"
+    category: "classical_siddhanta"
+    language: ["en", "sa"]
+    records_estimate: "Full Goladhyaya + Surya Siddhanta (~300 pages)"
+    format: "djvu / wikisource"
+    license: "Public Domain"
+    commercial_use: "Allowed (published 1861)"
+    quality: "medium-high (proofread pages on Wikisource)"
+    relevance: "critical"
+    status: "approved"
+    notes: "Bhaskaracharya's Siddhanta Shiromani (Goladhyaya) & Surya Siddhanta."
+
+  - id: "gretil_suryasiddhanta_yano"
+    name: "GRETIL Electronic Text: Sūryasiddhānta (input by Michio Yano)"
+    url: "http://gretil.sub.uni-goettingen.de/"
+    download_urls: []
+    type: "primary_sanskrit"
+    category: "classical_siddhanta"
+    language: ["sa-IAST"]
+    records_estimate: "~14 chapters, ~500 verses"
+    format: "xml / html / txt"
+    license: "Academic / Free for scholarly non-commercial use (verify GRETIL header terms per file)"
+    commercial_use: "Restricted / Verify file header before commercial training"
+    quality: "high (scholarly e-text)"
+    relevance: "critical"
+    status: "review_required"
+    notes: "Collated from Fitz-Edward Hall and Sudhakara Dvivedi editions. Check individual TEI header."
+
+  - id: "gretil_aryabhatiya_hayashi"
+    name: "GRETIL Electronic Text: Āryabhaṭīya (input by T. Hayashi)"
+    url: "http://gretil.sub.uni-goettingen.de/"
+    download_urls: []
+    type: "primary_sanskrit"
+    category: "classical_siddhanta"
+    language: ["sa-IAST"]
+    records_estimate: "121 verses"
+    format: "xml / html / txt"
+    license: "Academic / Verify GRETIL TEI header terms"
+    commercial_use: "Restricted / Verify file header before commercial training"
+    quality: "high (critical edition base: K. S. Shukla, INSA 1976)"
+    relevance: "critical"
+    status: "review_required"
+    notes: "High-precision Sanskrit transliteration for verse alignment and commentary tasks."
+
+  - id: "vedanga_jyotisha_sastry"
+    name: "Vedāṅga Jyotiṣa (Ṛk & Yajus recensions, ed. T. S. Kuppanna Sastry)"
+    url: "https://archive.org/search?query=Vedanga+Jyotisha+Kuppanna+Sastry"
+    download_urls: []
+    type: "primary_translation"
+    category: "foundational_vedic"
+    language: ["en", "sa"]
+    records_estimate: "36 (Rk) + 43 (Yajus) verses + translation/commentary"
+    format: "pdf / html"
+    license: "INSA publication (1985) — verify copyright before automated scraping"
+    commercial_use: "No (verify permissions with publisher)"
+    quality: "high"
+    relevance: "critical"
+    status: "reference_only"
+    notes: "Use Shama Sastry (1936) or public-domain editions if redistributing text directly."
+
+  - id: "brahmasphutasiddhanta_dli"
+    name: "Brāhmasphuṭasiddhānta (Brahmagupta, older DLI/1902 print)"
+    url: "https://archive.org/details/in.ernet.dli.2015.405976"
+    download_urls: []
+    type: "primary_sanskrit"
+    category: "classical_siddhanta"
+    language: ["sa"]
+    records_estimate: "24 chapters"
+    format: "pdf / txt"
+    license: "Public Domain (older 1902 edition; verify scan edition metadata)"
+    commercial_use: "Verify edition date inside PDF before commercial reuse"
+    quality: "low-medium (Devanagari OCR requires manual cleanup)"
+    relevance: "high"
+    status: "review_required"
+    notes: "Foundational for Brahmagupta's mathematical astronomy, zero/negative numbers, and eclipses."
+
+  - id: "github_kiranojhanp_surya_siddhanta"
+    name: "kiranojhanp/surya-siddanta (Python Surya Siddhanta implementation)"
+    url: "https://github.com/kiranojhanp/surya-siddanta"
+    download_urls: []
+    type: "code_reference"
+    category: "computational_astronomy"
+    language: ["python", "en"]
+    records_estimate: "Algorithmic reference"
+    format: "python repo"
+    license: "Public Domain"
+    commercial_use: "Allowed"
+    quality: "high (reference algorithms)"
+    relevance: "high"
+    status: "reference_only"
+    notes: "Cross-check reference for Burgess 1858/1860 Surya Siddhanta Python calculations."
+
+  - id: "github_jyotisham_jyotisha"
+    name: "jyotisham/jyotisha (Python Panchanga & Vedanga Jyotisha suite)"
+    url: "https://github.com/jyotisham/jyotisha"
+    download_urls: []
+    type: "code_reference"
+    category: "computational_astronomy"
+    language: ["python", "sa", "en"]
+    records_estimate: "Calendar & Panchanga library"
+    format: "python repo"
+    license: "MIT License"
+    commercial_use: "Allowed (with MIT notice)"
+    quality: "high"
+    relevance: "high"
+    status: "reference_only"
+    notes: "Reference for Panchanga definitions, festivals, and Swiss Ephemeris integration."
+
+  - id: "hf_kalpesh77_marathi_jyotish_astronomy"
+    name: "kalpesh77/marathi-jyotish-astronomy"
+    url: "https://huggingface.co/datasets/kalpesh77/marathi-jyotish-astronomy"
+    download_urls: []
+    type: "hf_dataset"
+    category: "mixed_astronomy_astrology"
+    language: ["mr", "sa", "en"]
+    records_estimate: "Inspect dynamically on HF Hub"
+    format: "parquet / jsonl"
+    license: "MIT / Apache-2.0 (verify exact card metadata at download time)"
+    commercial_use: "Allowed (verify exact card & filter Phalita astrology)"
+    quality: "unverified (must inspect & filter in Colab)"
+    relevance: "medium"
+    status: "review_required"
+    notes: "Must filter strictly to astronomy/geometry/yantra records and separate Marathi/Sanskrit/English."
+
+  - id: "hf_amaresh_jyotish_llm_sft"
+    name: "AmareshHebbar/jyotish-llm-sft"
+    url: "https://huggingface.co/datasets/AmareshHebbar/jyotish-llm-sft"
+    download_urls: []
+    type: "hf_dataset"
+    category: "predominantly_astrology"
+    language: ["en", "sa"]
+    records_estimate: "Inspect dynamically on HF Hub"
+    format: "parquet / jsonl"
+    license: "Apache-2.0"
+    commercial_use: "Allowed (Apache-2.0)"
+    quality: "unverified (heavy Phalita astrology focus; filter aggressively for astronomy only)"
+    relevance: "low-medium"
+    status: "review_required"
+    notes: "Do NOT merge blindly; filter out predictive astrology and keep only astronomical definitions/Panchanga."
+
+  - id: "hf_tirthdos_jyotisha_reference"
+    name: "tirthdos/jyotisha-reference-dataset"
+    url: "https://huggingface.co/datasets/tirthdos/jyotisha-reference-dataset"
+    download_urls: []
+    type: "hf_dataset"
+    category: "mixed_astronomy_astrology"
+    language: ["en", "sa"]
+    records_estimate: "Inspect dynamically on HF Hub"
+    format: "parquet / jsonl"
+    license: "Unspecified / Missing on HF card"
+    commercial_use: "DO NOT USE until license clarified by author"
+    quality: "unverified"
+    relevance: "medium"
+    status: "review_required"
+    notes: "Excluded from automated download due to missing explicit license tag."
+
+  - id: "local_verified_seed_suite"
+    name: "Verified Seed Vedic Astronomy Datasets (Generated In-Repo)"
+    url: "local://data/training/"
+    download_urls: []
+    type: "curated_verified"
+    category: "all_six_domains"
+    language: ["en", "sa-Deva", "sa-IAST"]
+    records_estimate: "Generated deterministically via scripts/build_seed_datasets.py"
+    format: "jsonl"
+    license: "MIT (repo code & synthesized educational examples grounded in PD constants)"
+    commercial_use: "Allowed"
+    quality: "high (math verified by src/astronomy engine)"
+    relevance: "critical"
+    status: "approved"
+    notes: "Guarantees zero-contamination baseline training/val/test datasets runnable immediately in Colab."

@@ -1,0 +1,50 @@
+{
+  "version": "0.1.0",
+  "files": [
+    {
+      "path": "/Users/adhinans/Desktop/LLM/vedic-astronomy-llm/data/training/domain_knowledge.jsonl",
+      "rows": 22,
+      "sha256": "885ff4c25a5f71e6caa965fd6aa4a687c694085f5327ccee2bfd1df852914237"
+    },
+    {
+      "path": "/Users/adhinans/Desktop/LLM/vedic-astronomy-llm/data/training/mathematical_reasoning.jsonl",
+      "rows": 12,
+      "sha256": "e8bab7e0d71831a2292483f3a8c16a11267d11cd8e892d078593f0a7767ce3ea"
+    },
+    {
+      "path": "/Users/adhinans/Desktop/LLM/vedic-astronomy-llm/data/training/sanskrit_understanding.jsonl",
+      "rows": 18,
+      "sha256": "e5ce156ec713ab0ad69ab4d65347fe2fe22effa6e89a0dd76a6709bf7c3fec68"
+    },
+    {
+      "path": "/Users/adhinans/Desktop/LLM/vedic-astronomy-llm/data/training/instruction_following.jsonl",
+      "rows": 4,
+      "sha256": "1b0e022ee36db69aa51f7a30a90df53646db00009609d3ca1aa023663405a1a5"
+    },
+    {
+      "path": "/Users/adhinans/Desktop/LLM/vedic-astronomy-llm/data/training/source_based_qa.jsonl",
+      "rows": 3,
+      "sha256": "3196cbac8b1be29416bd453adf70b9e6721b9a8ab6a8afb849a51a2f9ec7a42b"
+    },
+    {
+      "path": "/Users/adhinans/Desktop/LLM/vedic-astronomy-llm/data/training/scientific_comparison.jsonl",
+      "rows": 3,
+      "sha256": "ac218969efb782eb022f8517701b54505198e1174f9eb1f815345349a98605e4"
+    },
+    {
+      "path": "/Users/adhinans/Desktop/LLM/vedic-astronomy-llm/data/training/general_retention_replay.jsonl",
+      "rows": 6,
+      "sha256": "e3ae1753dcf3c735e0b58bbe1facb8e63d4739fbf373c4694234e944b454f20f"
+    },
+    {
+      "path": "/Users/adhinans/Desktop/LLM/vedic-astronomy-llm/data/evaluation/vedic_astronomy_benchmark.jsonl",
+      "rows": 12,
+      "sha256": "f585eaa14e47ba8a7791ea3eaf853f689883e7b36e42065c75e7dfe923436ab1"
+    },
+    {
+      "path": "/Users/adhinans/Desktop/LLM/vedic-astronomy-llm/data/evaluation/general_retention.jsonl",
+      "rows": 2,
+      "sha256": "0f1fac9a5a5403f4110c655daf2fe981b6499435979446da611cd7a2d59ae65e"
+    }
+  ]
+}

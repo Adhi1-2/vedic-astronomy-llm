@@ -1,0 +1,28 @@
+name: Validate Repository
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install lightweight test dependencies
+        run: |
+          pip install --upgrade pip
+          pip install pyyaml pydantic numpy requests pytest jsonschema
+      - name: Rebuild verified seed datasets & splits
+        run: |
+          python scripts/build_seed_datasets.py
+          python scripts/prepare_training_data.py
+      - name: Validate Colab notebooks (JSON + Python AST)
+        run: python scripts/validate_notebooks.py
+      - name: Run unit tests
+        run: pytest -v

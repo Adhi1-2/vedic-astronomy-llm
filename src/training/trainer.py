@@ -1,0 +1,250 @@
+"""Hardware-aware fine-tuning runner for LiquidAI/LFM2.5-230M (LoRA / Full FT / CPT).
+
+Supports Colab Free Tier (T4) & Colab Pro (L4/A100), checkpoint recovery from
+Google Drive, GPU memory monitoring, sanity-check step verification, and manifests.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+from typing import Any
+
+from src.data.formatter import read_jsonl, render_with_tokenizer
+from src.training.model_loader import inspect_model_architecture, load_lfm2_model_and_tokenizer
+from src.utils.hardware import detect_hardware, select_training_profile
+from src.utils.tracking import generate_run_id, write_experiment_manifest
+
+
+def find_latest_checkpoint(output_dir: str | Path) -> str | None:
+    """Locate the highest-step Hugging Face checkpoint-* folder if present."""
+    root = Path(output_dir)
+    if not root.exists():
+        return None
+    ckpts = []
+    for d in root.iterdir():
+        if d.is_dir() and d.name.startswith("checkpoint-"):
+            try:
+                step = int(d.name.split("-")[-1])
+                ckpts.append((step, str(d)))
+            except ValueError:
+                continue
+    if not ckpts:
+        return None
+    ckpts.sort(key=lambda x: x[0])
+    return ckpts[-1][1]
+
+
+def log_gpu_memory(prefix: str = "") -> dict[str, float]:
+    """Return current CUDA VRAM usage in GB (safe no-op on CPU/MPS)."""
+    try:
+        import torch
+
+        if torch.cuda.is_available():
+            alloc = round(torch.cuda.memory_allocated() / (1024**3), 3)
+            reserved = round(torch.cuda.memory_reserved() / (1024**3), 3)
+            peak = round(torch.cuda.max_memory_allocated() / (1024**3), 3)
+            stats = {"allocated_gb": alloc, "reserved_gb": reserved, "peak_gb": peak}
+            print(f"[GPU Memory]{(' ' + prefix) if prefix else ''} alloc={alloc}GB reserved={reserved}GB peak={peak}GB")
+            return stats
+    except ImportError:
+        pass
+    return {"allocated_gb": 0.0, "reserved_gb": 0.0, "peak_gb": 0.0}
+
+
+def build_hf_text_dataset(jsonl_path: str | Path, tokenizer: Any) -> Any:
+    """Load JSONL chat records and render with the model's exact tokenizer chat template."""
+    from datasets import Dataset
+
+    rows = read_jsonl(jsonl_path)
+    texts = []
+    for r in rows:
+        if "messages" in r:
+            texts.append(render_with_tokenizer(r["messages"], tokenizer=tokenizer))
+        elif "text" in r:
+            texts.append(str(r["text"]))
+    return Dataset.from_dict({"text": texts})
+
+
+def run_training(
+    training_cfg: dict[str, Any],
+    *,
+    train_file: str | Path | None = None,
+    val_file: str | Path | None = None,
+    output_dir: str | Path = "checkpoints/run_default",
+    logs_dir: str | Path = "outputs/logs",
+    method_override: str | None = None,
+    profile_override: str | None = None,
+    max_steps_override: int | None = None,
+    resume_from_checkpoint: str | bool | None = "auto",
+    run_sanity_batch: bool = True,
+) -> dict[str, Any]:
+    """Execute hardware-aware SFT/LoRA/Full-FT training with resumable checkpoints."""
+    import torch
+    from transformers import TrainerCallback
+    from trl import SFTConfig, SFTTrainer
+
+    hw = detect_hardware()
+    profile = select_training_profile(training_cfg, hw=hw, override_profile=profile_override)
+    exp_cfg = training_cfg.get("experiment", {})
+    opt_cfg = training_cfg.get("optimization", {})
+    lora_cfg = training_cfg.get("lora", {})
+    model_cfg = training_cfg.get("model", {})
+
+    method = method_override or (
+        profile.get("method", "lora") if exp_cfg.get("method", "auto") == "auto" else exp_cfg["method"]
+    )
+    precision = profile.get("precision", "fp32")
+    run_id = generate_run_id(exp_cfg.get("run_id_prefix", "vedic-lfm25"))
+
+    train_path = Path(train_file or training_cfg["data"]["train_file"])
+    val_path = Path(val_file or training_cfg["data"]["val_file"])
+    out_dir = Path(output_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    seed = int(exp_cfg.get("seed", 42))
+    torch.manual_seed(seed)
+
+    model, tokenizer = load_lfm2_model_and_tokenizer(
+        model_id=model_cfg.get("model_id", "LiquidAI/LFM2.5-230M"),
+        revision=model_cfg.get("revision", "main"),
+        dtype_str=precision,
+        device_map="auto" if hw.gpu_available else None,
+        trust_remote_code=bool(model_cfg.get("trust_remote_code", False)),
+    )
+    arch = inspect_model_architecture(model, tokenizer)
+    print(f"[{run_id}] Loaded {arch['model_class']} ({arch['total_parameters']:,} params) | profile={profile['profile_name']} | method={method}")
+
+    if hasattr(model.config, "use_cache"):
+        model.config.use_cache = False
+
+    peft_config = None
+    if method == "lora":
+        from peft import LoraConfig
+
+        targets = arch["recommended_lora_targets"] or lora_cfg.get("target_modules", ["in_proj", "out_proj", "w1", "w2", "w3"])
+        peft_config = LoraConfig(
+            r=int(lora_cfg.get("r", 16)),
+            lora_alpha=int(lora_cfg.get("lora_alpha", 32)),
+            lora_dropout=float(lora_cfg.get("lora_dropout", 0.05)),
+            bias=str(lora_cfg.get("bias", "none")),
+            target_modules=targets,
+            task_type="CAUSAL_LM",
+        )
+        lr = float(opt_cfg.get("learning_rate_lora", 2e-4))
+    elif method == "cpt_then_sft":
+        lr = float(opt_cfg.get("learning_rate_cpt", 5e-5))
+    else:
+        lr = float(opt_cfg.get("learning_rate_full", 3e-5))
+
+    train_ds = build_hf_text_dataset(train_path, tokenizer)
+    val_ds = build_hf_text_dataset(val_path, tokenizer) if val_path.exists() else None
+
+    if run_sanity_batch and len(train_ds) > 0:
+        sample_toks = tokenizer(train_ds[0]["text"], return_tensors="pt", truncation=True, max_length=256)
+        device = next(model.parameters()).device
+        sample_toks = {k: v.to(device) for k, v in sample_toks.items()}
+        model.train()
+        out = model(**sample_toks, labels=sample_toks["input_ids"])
+        if not torch.isfinite(out.loss):
+            raise RuntimeError(f"Sanity check failed: non-finite loss {out.loss}")
+        out.loss.backward()
+        model.zero_grad(set_to_none=True)
+        print(f"[{run_id}] Sanity batch passed | loss={float(out.loss.detach().cpu()):.4f}")
+        log_gpu_memory("after_sanity")
+
+    max_steps = int(max_steps_override) if max_steps_override is not None else int(profile.get("max_steps", -1))
+
+    sft_kwargs: dict[str, Any] = {
+        "output_dir": str(out_dir),
+        "per_device_train_batch_size": int(profile.get("per_device_train_batch_size", 4)),
+        "per_device_eval_batch_size": max(1, int(profile.get("per_device_train_batch_size", 4)) // 2),
+        "gradient_accumulation_steps": int(profile.get("gradient_accumulation_steps", 8)),
+        "learning_rate": lr,
+        "weight_decay": float(opt_cfg.get("weight_decay", 0.01)),
+        "warmup_ratio": float(opt_cfg.get("warmup_ratio", 0.05)),
+        "lr_scheduler_type": str(opt_cfg.get("lr_scheduler_type", "cosine")),
+        "max_grad_norm": float(opt_cfg.get("max_grad_norm", 1.0)),
+        "num_train_epochs": float(opt_cfg.get("num_train_epochs", 3)),
+        "max_steps": max_steps,
+        "logging_steps": int(opt_cfg.get("logging_steps", 10)),
+        "save_steps": int(opt_cfg.get("save_steps", 100)),
+        "save_total_limit": int(opt_cfg.get("save_total_limit", 3)),
+        "eval_strategy": "steps" if val_ds is not None else "no",
+        "eval_steps": int(opt_cfg.get("eval_steps", 100)) if val_ds is not None else None,
+        "load_best_model_at_end": bool(opt_cfg.get("load_best_model_at_end", True)) if val_ds is not None else False,
+        "bf16": precision == "bf16",
+        "fp16": precision == "fp16",
+        "optim": str(profile.get("optimizer", "adamw_torch")),
+        "dataloader_num_workers": int(profile.get("dataloader_num_workers", 0)),
+        "gradient_checkpointing": bool(profile.get("gradient_checkpointing", False)),
+        "seed": seed,
+        "report_to": "none",
+        "dataset_text_field": "text",
+        "max_length": int(profile.get("max_seq_length", 1024)),
+    }
+
+    # Handle TRL minor signature differences cleanly across versions
+    try:
+        sft_args = SFTConfig(**sft_kwargs)
+    except TypeError:
+        sft_kwargs["max_seq_length"] = sft_kwargs.pop("max_length")
+        sft_args = SFTConfig(**sft_kwargs)
+
+    class MemoryMonitorCallback(TrainerCallback):
+        def on_log(self, args, state, control, logs=None, **kwargs):
+            if logs and torch.cuda.is_available():
+                logs["gpu_mem_peak_gb"] = round(torch.cuda.max_memory_allocated() / (1024**3), 3)
+
+    trainer = SFTTrainer(
+        model=model,
+        args=sft_args,
+        train_dataset=train_ds,
+        eval_dataset=val_ds,
+        peft_config=peft_config,
+        callbacks=[MemoryMonitorCallback()],
+    )
+
+    resume_path: str | bool | None = None
+    if resume_from_checkpoint == "auto":
+        resume_path = find_latest_checkpoint(out_dir)
+    elif isinstance(resume_from_checkpoint, (str, bool)):
+        resume_path = resume_from_checkpoint
+    if resume_path:
+        print(f"[{run_id}] Resuming from checkpoint: {resume_path}")
+
+    train_result = trainer.train(resume_from_checkpoint=resume_path)
+    metrics = dict(train_result.metrics)
+    if val_ds is not None:
+        eval_metrics = trainer.evaluate()
+        metrics.update(eval_metrics)
+
+    final_dir = out_dir / "final"
+    trainer.save_model(str(final_dir))
+    tokenizer.save_pretrained(str(final_dir))
+
+    manifest_path = write_experiment_manifest(
+        output_dir=logs_dir,
+        run_id=run_id,
+        config={"training_cfg": training_cfg, "selected_profile": profile, "method": method, "architecture": arch},
+        hardware=hw.to_dict(),
+        dataset_files=[train_path] + ([val_path] if val_path.exists() else []),
+        metrics=metrics,
+        checkpoint_dir=str(final_dir),
+    )
+
+    os.makedirs(logs_dir, exist_ok=True)
+    history_path = Path(logs_dir) / f"{run_id}_history.json"
+    with history_path.open("w", encoding="utf-8") as fh:
+        json.dump(trainer.state.log_history, fh, indent=2)
+
+    return {
+        "run_id": run_id,
+        "method": method,
+        "profile": profile["profile_name"],
+        "final_dir": str(final_dir),
+        "manifest_path": str(manifest_path),
+        "history_path": str(history_path),
+        "metrics": metrics,
+    }

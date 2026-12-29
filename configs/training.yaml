@@ -1,0 +1,133 @@
+# Hardware-aware training configuration for Google Colab (Free T4 & Pro L4/A100)
+# Override any field from Colab widgets or CLI flags.
+
+experiment:
+  name: "lfm25_230m_vedic_astronomy"
+  seed: 42
+  run_id_prefix: "vedic-lfm25"
+  # Modes: auto | lora | full_ft | cpt_then_sft
+  method: "auto"
+  resume_from_checkpoint: "auto"
+
+model:
+  model_id: "LiquidAI/LFM2.5-230M"
+  revision: "main"
+  trust_remote_code: false
+  use_gradient_checkpointing: false
+
+data:
+  train_file: "data/training/splits/train.jsonl"
+  val_file: "data/training/splits/val.jsonl"
+  test_file: "data/training/splits/test.jsonl"
+  max_seq_length: 1024
+  packing: false
+  # General-domain replay ratio helps mitigate catastrophic forgetting on a 230M model
+  general_replay_ratio: 0.15
+
+lora:
+  r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  bias: "none"
+  target_modules:
+    - "in_proj"
+    - "out_proj"
+    - "w1"
+    - "w2"
+    - "w3"
+
+optimization:
+  optimizer: "adamw_torch_fused"
+  learning_rate_lora: 2.0e-4
+  learning_rate_full: 3.0e-5
+  learning_rate_cpt: 5.0e-5
+  weight_decay: 0.01
+  warmup_ratio: 0.05
+  lr_scheduler_type: "cosine"
+  max_grad_norm: 1.0
+  num_train_epochs: 3
+  save_steps: 100
+  eval_steps: 100
+  logging_steps: 10
+  save_total_limit: 3
+  load_best_model_at_end: true
+  metric_for_best_model: "eval_loss"
+
+# Automatic hardware tier profiles selected by src/utils/hardware.py
+hardware_profiles:
+  cpu_smoke:
+    description: "CPU-only sanity check (NOT for full training)"
+    method: "lora"
+    precision: "fp32"
+    per_device_train_batch_size: 1
+    gradient_accumulation_steps: 4
+    max_seq_length: 512
+    max_steps: 2
+    dataloader_num_workers: 0
+
+  colab_t4_16gb:
+    description: "Colab Free Tier (T4 15-16 GB VRAM, sm_75, FP16)"
+    method: "lora"
+    precision: "fp16"
+    per_device_train_batch_size: 4
+    gradient_accumulation_steps: 8
+    max_seq_length: 1024
+    dataloader_num_workers: 2
+    gradient_checkpointing: false
+    optimizer: "adamw_torch"
+
+  colab_l4_24gb:
+    description: "Colab Pro (L4 22-24 GB VRAM, sm_89, BF16)"
+    method: "full_ft"
+    precision: "bf16"
+    per_device_train_batch_size: 8
+    gradient_accumulation_steps: 4
+    max_seq_length: 1536
+    dataloader_num_workers: 2
+    gradient_checkpointing: false
+    optimizer: "adamw_torch_fused"
+
+  colab_a100_40gb:
+    description: "Colab Pro/Pro+ (A100 40-80 GB VRAM, sm_80, BF16)"
+    method: "full_ft"
+    precision: "bf16"
+    per_device_train_batch_size: 16
+    gradient_accumulation_steps: 2
+    max_seq_length: 2048
+    dataloader_num_workers: 4
+    gradient_checkpointing: false
+    optimizer: "adamw_torch_fused"
+
+  apple_mps:
+    description: "Local Apple Silicon MPS (optional small sanity tests only)"
+    method: "lora"
+    precision: "fp32"
+    per_device_train_batch_size: 2
+    gradient_accumulation_steps: 4
+    max_seq_length: 512
+    dataloader_num_workers: 0
+    gradient_checkpointing: false
+    optimizer: "adamw_torch"
+
+# Planned ablation grid for systematic experimentation
+ablations:
+  - name: "exp_a_lora_r16_lr2e4"
+    method: "lora"
+    r: 16
+    lora_alpha: 32
+    learning_rate: 2.0e-4
+    epochs: 3
+  - name: "exp_b_lora_r32_lr1e4"
+    method: "lora"
+    r: 32
+    lora_alpha: 64
+    learning_rate: 1.0e-4
+    epochs: 3
+  - name: "exp_c_full_ft_lr3e5"
+    method: "full_ft"
+    learning_rate: 3.0e-5
+    epochs: 3
+  - name: "exp_d_cpt_then_sft"
+    method: "cpt_then_sft"
+    learning_rate: 5.0e-5
+    epochs: 2

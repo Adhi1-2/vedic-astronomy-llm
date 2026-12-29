@@ -1,0 +1,34 @@
+# Evaluation & benchmarking configuration
+
+benchmark_file: "data/evaluation/vedic_astronomy_benchmark.jsonl"
+general_retention_file: "data/evaluation/general_retention.jsonl"
+output_dir: "outputs/evaluations"
+
+generation:
+  temperature: 0.0
+  do_sample: false
+  max_new_tokens: 384
+  repetition_penalty: 1.05
+
+numerical_tolerances:
+  degrees: 0.5
+  days: 0.1
+  minutes_arc: 30.0
+  integer_exact: 0.0
+
+categories:
+  - domain_knowledge
+  - sanskrit_terminology
+  - text_interpretation
+  - mathematical_reasoning
+  - panchanga_calculation
+  - source_attribution
+  - scientific_comparison
+  - tool_use_routing
+  - abstention_and_uncertainty
+  - general_retention
+
+thresholds:
+  min_domain_accuracy_gain: 0.10
+  max_general_retention_drop: 0.05
+  max_hallucination_rate: 0.15

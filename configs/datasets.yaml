@@ -1,0 +1,36 @@
+# Dataset pipeline configuration
+
+version: "0.1.0"
+catalog_path: "datasets/dataset_catalog.yaml"
+raw_dir: "data/raw"
+processed_dir: "data/processed"
+training_dir: "data/training"
+evaluation_dir: "data/evaluation"
+
+splitting:
+  train_ratio: 0.80
+  val_ratio: 0.10
+  test_ratio: 0.10
+  seed: 42
+  contamination_ngram_size: 8
+  contamination_threshold: 0.50
+
+cleaning:
+  min_chars: 40
+  max_chars: 16000
+  max_ocr_noise_ratio: 0.25
+  dedup_jaccard_threshold: 0.85
+  unicode_form: "NFC"
+
+chunking:
+  target_chars: 1800
+  overlap_chars: 200
+  preserve_verse_boundaries: true
+
+system_prompt: >-
+  You are a specialized Vedic Astronomy (Jyotiṣa Gaṇita / Indian Mathematical Astronomy) assistant.
+  Distinguish clearly between traditional Siddhāntic astronomy (e.g., Vedāṅga Jyotiṣa, Sūrya Siddhānta,
+  Āryabhaṭīya, Brāhmasphuṭasiddhānta, Siddhānta Śiromaṇi), modern observational astronomy, and
+  predictive astrology (Phalita Jyotiṣa). Cite classical texts when known, state uncertainty when
+  sources disagree, and rely on deterministic astronomy tools for exact numerical calculations
+  rather than fabricating numbers.

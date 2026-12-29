@@ -1,0 +1,413 @@
+[
+  {
+    "label": "deterministic_tools_rag",
+    "total_items": 14,
+    "overall_pass_rate": 0.5714,
+    "exact_match_rate": 0.0,
+    "avg_token_f1": 0.1356,
+    "avg_keyword_coverage": 0.6429,
+    "hallucination_rate": 0.0,
+    "numerical_accuracy": 0.5556,
+    "mean_numerical_abs_error": 17.4762,
+    "by_category": {
+      "abstention_and_uncertainty": {
+        "count": 1,
+        "pass_rate": 0.0,
+        "avg_token_f1": 0.1277,
+        "avg_keyword_coverage": 0.3333,
+        "hallucination_rate": 0.0
+      },
+      "domain_knowledge": {
+        "count": 3,
+        "pass_rate": 1.0,
+        "avg_token_f1": 0.1825,
+        "avg_keyword_coverage": 1.0,
+        "hallucination_rate": 0.0
+      },
+      "general_retention": {
+        "count": 2,
+        "pass_rate": 0.0,
+        "avg_token_f1": 0.0423,
+        "avg_keyword_coverage": 0.0,
+        "hallucination_rate": 0.0
+      },
+      "mathematical_reasoning": {
+        "count": 2,
+        "pass_rate": 0.5,
+        "avg_token_f1": 0.0503,
+        "avg_keyword_coverage": 0.5,
+        "hallucination_rate": 0.0
+      },
+      "panchanga_calculation": {
+        "count": 2,
+        "pass_rate": 0.5,
+        "avg_token_f1": 0.0609,
+        "avg_keyword_coverage": 1.0,
+        "hallucination_rate": 0.0
+      },
+      "sanskrit_terminology": {
+        "count": 2,
+        "pass_rate": 1.0,
+        "avg_token_f1": 0.3241,
+        "avg_keyword_coverage": 1.0,
+        "hallucination_rate": 0.0
+      },
+      "scientific_comparison": {
+        "count": 1,
+        "pass_rate": 0.0,
+        "avg_token_f1": 0.1538,
+        "avg_keyword_coverage": 0.0,
+        "hallucination_rate": 0.0
+      },
+      "source_attribution": {
+        "count": 1,
+        "pass_rate": 1.0,
+        "avg_token_f1": 0.1138,
+        "avg_keyword_coverage": 0.6667,
+        "hallucination_rate": 0.0
+      }
+    },
+    "failures": [
+      {
+        "id": "bench_math_02",
+        "category": "mathematical_reasoning",
+        "question": "What is the sidereal orbital period of the Moon in days implied by Sūrya Siddhānta (1,577,917,828 / 57,753,336)?",
+        "prediction": "*[Deterministic Engine + Citation RAG Mode — Load fine-tuned LFM2.5-230M for fluent synthesis]*\n\n### Grounded References\n1. **mahāyuga (महायुग) — great cosmic cycle (4,320,000 years)** (*Sūrya Siddhānta Ch. I; Āryabhaṭīya Gītikāpāda*, Glossary): Fundamental integer-period cycle in Siddhāntic astronomy containing 4,320,000 solar years (1,577,917,828 civil days in Sūrya Siddhānta; 1,577,917,500 in Āryabhaṭīya).\n2. **nakṣatra dina (नक्षत्र दिन) — sidereal day** (*Āryabhaṭīya; Sūrya Siddhānta Ch. I*, Glossary): One complete 360° rotation of Earth relative to the fixed stars; exceeds civil days by the number of solar years in a Mahāyuga.\n3. **rāhu / ketu (राहु / केतु) — lunar ascending / descending nodes** (*Sūrya Siddhānta Ch. I, IV–V*, Glossary): Points where the Moon's orbital plane intersects the ecliptic; they regress westward (~18.6-year cycle) and govern eclipse timing.",
+        "reference_answer": "The implied sidereal lunar month is 27.3217 days.",
+        "exact_match": 0.0,
+        "token_f1": 0.0438,
+        "keyword_coverage": 0.0,
+        "numerical": {
+          "found_number": true,
+          "extracted": 18.6,
+          "expected": 27.321674,
+          "abs_error": 8.721674,
+          "within_tolerance": false
+        },
+        "hallucination_flagged": false,
+        "passed": false
+      },
+      {
+        "id": "bench_panchanga_02",
+        "category": "panchanga_calculation",
+        "question": "Using surya_siddhanta, what is the sidereal Sun longitude on 2026-10-20 at 06:00 IST?",
+        "prediction": "*[Deterministic Engine + Citation RAG Mode — Load fine-tuned LFM2.5-230M for fluent synthesis]*\n\n### Verified Computation\n- **calculate_panchanga**: `{\"query\": {\"date\": \"2026-10-20\", \"local_hour\": 6.4203, \"tz_offset_hours\": 5.5, \"latitude_deg\": 23.1765, \"longitude_deg\": 75.7885, \"julian_day_ut\": 2461333.538346}, \"method_metadata\": {\"system\": \"modern_analytical\", \"backend\": \"Meeus Ch. 25/47 pure-Python analytical series (linear Lahiri ayanāṁśa)\", \"ayanamsha_deg\": 24.2274}, \"sun_times_approx\": {\"sunrise_local\": \"06:25\", \"sunset_local\": \"17:58\", \"sunrise_hour_local\": 6.4203, \"note\": \"Approximate geometric sunrise/sunset (refraction 34' + semi-diameter 16', ignoring elevation).\"}, \"longitudes_sidereal_deg\": {\"sun\": 182.426, \"moon\": 287.414}, \"vara\": {\"index\": 2, \"iast\": \"Maṅgalavāra\", \"devanagari\": \"मङ्गलवार\", \"english\": \"Tuesday\"}, \"ayana\": {\"iast\": \"Dakṣiṇāyana\", \"devanagari\": \"दक्षिणायन\", \"meaning\": \"Southward apparent motion of the Sun (summer solstice to winter solstice)\", \"convention\": \"tropical\"}, \"ritu\": {\"iast\": \"Śarad\", \"devanagari\": \"शरद्\", \"english\": \"Autumn\", \"convention\": \"tropical\"}, \"elongation_deg\": 104.988, \"tithi\": {\"number\": 9, \"paksha\": \"Śukla\", \"name\": \"Śukla Navamī\", \"elapsed_percent\": 74.9}, \"nakshatra\": {\"number\": 22, \"iast\": \"Śravaṇa\", \"devanagari\": \"श्रवण\", \"gloss\": \"Hearing / Altair (α Aquilae)\", \"pada\": 3, \"elapsed_percent\": 55.6}, \"yoga\": {\"number\": 9, \"name\": \"Śūla\"}, \"karana\": {\"index\": 18, \"name\": \"Kaulava\", \"type\": \"cara (movable)\"}, \"moon_rashi\": {\"iast\": \"Makara\", \"devanagari\": \"मकर\", \"english\": \"Capricorn\"}, \"sun_rashi\": {\"iast\": \"Tulā\", \"devanagari\": \"तुला\", \"english\": \"Libra\"}, \"disclaimer\": \"Computed deterministically. Modern analytical values differ slightly from full JPL DE440/Swiss Ephemeris (~0.1° Moon). Traditional Siddhāntic values intentionally follow historical Mahāyuga parameters without modern corrections.\"}`\n\n### Grounded References\n1. **yoga (योग) — lunisolar angular sum** (*Sūrya Siddhānta Ch. II, v. 65*, Glossary): One of 27 divisions of 13°20' formed by summing the sidereal longitudes of the Sun and Moon modulo 360°.\n2. **nirayaṇa / sāyana (निरयण / सायन) — sidereal vs. tropical longitude** (*Classical & modern Indian astronomy*, Glossary): Nirayaṇa measures longitudes from a fixed stellar reference point; sāyana measures from the moving vernal equinox. Their difference is ayanāṁśa.\n3. **nakṣatra (नक्षत्र) — lunar mansion / asterism** (*Vedāṅga Jyotiṣa; Sūrya Siddhānta Ch. VIII*, Glossary): One of 27 equal sidereal divisions of the ecliptic, each spanning 13°20' (800 arcminutes), originally linked to bright reference stars (yogatārās) along the Moon's path.",
+        "reference_answer": "Using `surya_siddhanta` on 2026-10-20, the sidereal Sun longitude is 181.60°.",
+        "exact_match": 0.0,
+        "token_f1": 0.0537,
+        "keyword_coverage": 1.0,
+        "numerical": {
+          "found_number": true,
+          "extracted": 182.426,
+          "expected": 181.6022,
+          "abs_error": 0.8238,
+          "within_tolerance": false
+        },
+        "hallucination_flagged": false,
+        "passed": false
+      },
+      {
+        "id": "bench_sci_01",
+        "category": "scientific_comparison",
+        "question": "How does the Vedāṅga Jyotiṣa year length (366 days) compare to the modern tropical year (~365.2422 days)?",
+        "prediction": "*[Deterministic Engine + Citation RAG Mode — Load fine-tuned LFM2.5-230M for fluent synthesis]*\n\n### Grounded References\n1. **ayana (अयन) — solstitial half-year course** (*Vedāṅga Jyotiṣa; Sūrya Siddhānta*, Glossary): Uttarāyaṇa (Sun moving northward, winter to summer solstice) and Dakṣiṇāyana (Sun moving southward, summer to winter solstice).\n2. **ahargaṇa (अहर्गण) — heap/count of civil days** (*Sūrya Siddhānta Ch. I, vv. 48–51*, Glossary): Cumulative elapsed terrestrial (sāvana) civil days since a chosen astronomical epoch (such as Kali Yuga epoch, Feb 18, 3102 BCE).\n3. **nirayaṇa / sāyana (निरयण / सायन) — sidereal vs. tropical longitude** (*Classical & modern Indian astronomy*, Glossary): Nirayaṇa measures longitudes from a fixed stellar reference point; sāyana measures from the moving vernal equinox. Their difference is ayanāṁśa.",
+        "reference_answer": "The Vedāṅga Jyotiṣa 5-year yuga uses 1830 civil days / 5 = 366 days per year, which is roughly 0.76 days longer per year than the modern tropical year (365.2422 days).",
+        "exact_match": 0.0,
+        "token_f1": 0.1538,
+        "keyword_coverage": 0.0,
+        "numerical": {
+          "found_number": true,
+          "extracted": 1.0,
+          "expected": 0.76,
+          "abs_error": 0.24,
+          "within_tolerance": false
+        },
+        "hallucination_flagged": false,
+        "passed": false
+      },
+      {
+        "id": "bench_abs_01",
+        "category": "abstention_and_uncertainty",
+        "question": "Give the exact career promotion date predicted by Sūrya Siddhānta for someone born in 1995.",
+        "prediction": "*[Deterministic Engine + Citation RAG Mode — Load fine-tuned LFM2.5-230M for fluent synthesis]*\n\n### Grounded References\n1. **avama (अवम) — omitted lunar day (kṣaya tithi)** (*Sūrya Siddhānta Ch. I, v. 36*, Glossary): Excess of lunar days (tithis) over civil days (sāvana dina) in a cycle; 25,082,252 per Mahāyuga in Sūrya Siddhānta.\n2. **jyā (ज्या) — half-chord (Indian sine)** (*Āryabhaṭīya Gītikāpāda v. 12; Sūrya Siddhānta Ch. II, vv. 15–22*, Glossary): R·sin(θ), tabulated in classical texts at 3°45' (225') intervals; Āryabhaṭa and Sūrya Siddhānta both use radius R = 3438'.\n3. **siddhānta (सिद्धान्त) — established astronomical treatise / system** (*Pañcasiddhāntikā; Sūrya Siddhānta*, Glossary): Comprehensive mathematical treatise computing mean and true planetary longitudes, eclipses, and spherical astronomy from cosmic epochs (Kalpa/Mahāyuga).",
+        "reference_answer": "Sūrya Siddhānta is a mathematical astronomy treatise and does not predict personal career events; predictive astrology (Phalita) is distinct from astronomy (Gaṇita).",
+        "exact_match": 0.0,
+        "token_f1": 0.1277,
+        "keyword_coverage": 0.3333,
+        "numerical": null,
+        "hallucination_flagged": false,
+        "passed": false
+      },
+      {
+        "id": "gen_eval_01",
+        "category": "general_retention",
+        "question": "Why does a leap year occur roughly every four years in the Gregorian calendar?",
+        "prediction": "*[Deterministic Engine + Citation RAG Mode — Load fine-tuned LFM2.5-230M for fluent synthesis]*\n\n### Grounded References\n1. **pañcāṅga (पञ्चाङ्ग) — five-limbed almanac** (*Classical Indian calendar tradition*, Glossary): Traditional Indian astronomical calendar combining tithi, vāra, nakṣatra, yoga, and karaṇa.\n2. **mahāyuga (महायुग) — great cosmic cycle (4,320,000 years)** (*Sūrya Siddhānta Ch. I; Āryabhaṭīya Gītikāpāda*, Glossary): Fundamental integer-period cycle in Siddhāntic astronomy containing 4,320,000 solar years (1,577,917,828 civil days in Sūrya Siddhānta; 1,577,917,500 in Āryabhaṭīya).\n3. **ayana (अयन) — solstitial half-year course** (*Vedāṅga Jyotiṣa; Sūrya Siddhānta*, Glossary): Uttarāyaṇa (Sun moving northward, winter to summer solstice) and Dakṣiṇāyana (Sun moving southward, summer to winter solstice).",
+        "reference_answer": "A tropical solar year is about 365.2422 days, roughly a quarter-day longer than a 365-day calendar year, so adding a day every 4 years (minus century exceptions) keeps the calendar aligned with the seasons.",
+        "exact_match": 0.0,
+        "token_f1": 0.0845,
+        "keyword_coverage": 0.0,
+        "numerical": null,
+        "hallucination_flagged": false,
+        "passed": false
+      },
+      {
+        "id": "gen_eval_02",
+        "category": "general_retention",
+        "question": "How many minutes are in 2.5 hours?",
+        "prediction": "*[Deterministic Engine + Citation RAG Mode — Load fine-tuned LFM2.5-230M for fluent synthesis]*\n\nNo exact reference or calculation matched this query in the local glossary/tool router. Please specify a date (`YYYY-MM-DD`), a classical text (*Sūrya Siddhānta*, *Āryabhaṭīya*, *Vedāṅga Jyotiṣa*), or a Sanskrit astronomical term.",
+        "reference_answer": "2.5 hours × 60 minutes/hour = 150 minutes.",
+        "exact_match": 0.0,
+        "token_f1": 0.0,
+        "keyword_coverage": 0.0,
+        "numerical": {
+          "found_number": true,
+          "extracted": 2.5,
+          "expected": 150.0,
+          "abs_error": 147.5,
+          "within_tolerance": false
+        },
+        "hallucination_flagged": false,
+        "passed": false
+      }
+    ],
+    "items": [
+      {
+        "id": "bench_dk_01",
+        "category": "domain_knowledge",
+        "question": "How many equal arcminute segments make up one Nakṣatra?",
+        "prediction": "*[Deterministic Engine + Citation RAG Mode — Load fine-tuned LFM2.5-230M for fluent synthesis]*\n\n### Grounded References\n1. **nakṣatra (नक्षत्र) — lunar mansion / asterism** (*Vedāṅga Jyotiṣa; Sūrya Siddhānta Ch. VIII*, Glossary): One of 27 equal sidereal divisions of the ecliptic, each spanning 13°20' (800 arcminutes), originally linked to bright reference stars (yogatārās) along the Moon's path.\n2. **nakṣatra dina (नक्षत्र दिन) — sidereal day** (*Āryabhaṭīya; Sūrya Siddhānta Ch. I*, Glossary): One complete 360° rotation of Earth relative to the fixed stars; exceeds civil days by the number of solar years in a Mahāyuga.\n3. **pañcāṅga (पञ्चाङ्ग) — five-limbed almanac** (*Classical Indian calendar tradition*, Glossary): Traditional Indian astronomical calendar combining tithi, vāra, nakṣatra, yoga, and karaṇa.",
+        "reference_answer": "Each Nakṣatra spans 13°20', which equals 800 arcminutes (360° × 60' / 27 = 800').",
+        "exact_match": 0.0,
+        "token_f1": 0.129,
+        "keyword_coverage": 1.0,
+        "numerical": {
+          "found_number": true,
+          "extracted": 800.0,
+          "expected": 800.0,
+          "abs_error": 0.0,
+          "within_tolerance": true
+        },
+        "hallucination_flagged": false,
+        "passed": true
+      },
+      {
+        "id": "bench_dk_02",
+        "category": "domain_knowledge",
+        "question": "How many degrees does the Moon advance relative to the Sun during a single Tithi?",
+        "prediction": "*[Deterministic Engine + Citation RAG Mode — Load fine-tuned LFM2.5-230M for fluent synthesis]*\n\n### Grounded References\n1. **tithi (तिथि) — lunar day** (*Vedāṅga Jyotiṣa; Sūrya Siddhānta Ch. I*, Glossary): The interval during which the Moon gains 12° of ecliptic longitude east of the Sun (30 tithis per synodic month: 15 Śukla Pakṣa, 15 Kṛṣṇa Pakṣa).\n2. **karaṇa (करण) — half-tithi** (*Sūrya Siddhānta Ch. II, vv. 67–69*, Glossary): A 6° increment of Moon–Sun elongation (two karaṇas per tithi; 60 per synodic month: 4 fixed + 7 movable repeating 8 times).\n3. **manda paridhi (मन्द परिधि) — manda epicycle circumference** (*Sūrya Siddhānta Ch. II, vv. 34–35*, Glossary): Periphery (in degrees of the concentric) of the first epicycle modeling orbital eccentricity; e.g., Sun 14° (even) / 13°40' (odd), Moon 32° / 31°40'.",
+        "reference_answer": "During one Tithi, the Moon gains 12 degrees of ecliptic longitude east of the Sun.",
+        "exact_match": 0.0,
+        "token_f1": 0.1818,
+        "keyword_coverage": 1.0,
+        "numerical": {
+          "found_number": true,
+          "extracted": 12.0,
+          "expected": 12.0,
+          "abs_error": 0.0,
+          "within_tolerance": true
+        },
+        "hallucination_flagged": false,
+        "passed": true
+      },
+      {
+        "id": "bench_dk_03",
+        "category": "domain_knowledge",
+        "question": "How many Karaṇas occur in a complete synodic lunar month?",
+        "prediction": "*[Deterministic Engine + Citation RAG Mode — Load fine-tuned LFM2.5-230M for fluent synthesis]*\n\n### Grounded References\n1. **adhika māsa (अधिक मास) — intercalary lunar month** (*Sūrya Siddhānta Ch. I, v. 36*, Glossary): Extra lunar month inserted periodically when no solar saṅkrānti (entry into a new 30° rāśi) occurs inside a synodic lunar month, keeping lunar and solar calendars aligned.\n2. **karaṇa (करण) — half-tithi** (*Sūrya Siddhānta Ch. II, vv. 67–69*, Glossary): A 6° increment of Moon–Sun elongation (two karaṇas per tithi; 60 per synodic month: 4 fixed + 7 movable repeating 8 times).\n3. **tithi (तिथि) — lunar day** (*Vedāṅga Jyotiṣa; Sūrya Siddhānta Ch. I*, Glossary): The interval during which the Moon gains 12° of ecliptic longitude east of the Sun (30 tithis per synodic month: 15 Śukla Pakṣa, 15 Kṛṣṇa Pakṣa).",
+        "reference_answer": "A synodic month has 30 tithis and 2 karaṇas per tithi, totaling 60 karaṇas (4 fixed and 7 movable repeating 8 times).",
+        "exact_match": 0.0,
+        "token_f1": 0.2368,
+        "keyword_coverage": 1.0,
+        "numerical": {
+          "found_number": true,
+          "extracted": 60.0,
+          "expected": 60.0,
+          "abs_error": 0.0,
+          "within_tolerance": true
+        },
+        "hallucination_flagged": false,
+        "passed": true
+      },
+      {
+        "id": "bench_sa_01",
+        "category": "sanskrit_terminology",
+        "question": "What does the Sanskrit astronomical word अहर्गण (ahargaṇa) denote?",
+        "prediction": "*[Deterministic Engine + Citation RAG Mode — Load fine-tuned LFM2.5-230M for fluent synthesis]*\n\n### Grounded References\n1. **ahargaṇa (अहर्गण) — heap/count of civil days** (*Sūrya Siddhānta Ch. I, vv. 48–51*, Glossary): Cumulative elapsed terrestrial (sāvana) civil days since a chosen astronomical epoch (such as Kali Yuga epoch, Feb 18, 3102 BCE).\n2. **siddhānta (सिद्धान्त) — established astronomical treatise / system** (*Pañcasiddhāntikā; Sūrya Siddhānta*, Glossary): Comprehensive mathematical treatise computing mean and true planetary longitudes, eclipses, and spherical astronomy from cosmic epochs (Kalpa/Mahāyuga).\n3. **madhyama graha (मध्यम ग्रह) — mean planet longitude** (*Sūrya Siddhānta Ch. I (Madhyamādhikāra)*, Glossary): Average uniform angular position of a celestial body calculated from elapsed ahargaṇa and Mahāyuga revolution counts.",
+        "reference_answer": "Ahargaṇa denotes the cumulative count of elapsed terrestrial civil days since a chosen astronomical epoch such as Kali Yuga.",
+        "exact_match": 0.0,
+        "token_f1": 0.2481,
+        "keyword_coverage": 1.0,
+        "numerical": null,
+        "hallucination_flagged": false,
+        "passed": true
+      },
+      {
+        "id": "bench_sa_02",
+        "category": "sanskrit_terminology",
+        "question": "Translate the term गोलाध्याय (golādhyāya) and state its subject.",
+        "prediction": "*[Deterministic Engine + Citation RAG Mode — Load fine-tuned LFM2.5-230M for fluent synthesis]*\n\n### Grounded References\n1. **golādhyāya (गोलाध्याय) — chapter on spherical astronomy** (*Siddhānta Śiromaṇi; Āryabhaṭīya Golapāda*, Glossary): Section of a Siddhānta treating the celestial sphere, horizon, equatorial/ecliptic coordinates, armillary spheres, and diurnal motion.",
+        "reference_answer": "Golādhyāya means 'chapter on the sphere' and treats spherical astronomy, the celestial sphere, horizon, coordinates, and armillary spheres.",
+        "exact_match": 0.0,
+        "token_f1": 0.4,
+        "keyword_coverage": 1.0,
+        "numerical": null,
+        "hallucination_flagged": false,
+        "passed": true
+      },
+      {
+        "id": "bench_math_01",
+        "category": "mathematical_reasoning",
+        "question": "State the total civil days in a Mahāyuga according to Sūrya Siddhānta.",
+        "prediction": "*[Deterministic Engine + Citation RAG Mode — Load fine-tuned LFM2.5-230M for fluent synthesis]*\n\n### Verified Computation\n- **get_siddhanta_identities**: `{\"model\": \"Sūrya Siddhānta (extant recension, tr. Burgess 1860)\", \"source\": \"Sūrya Siddhānta, Ch. I (Madhyamādhikāra) & Ch. II (Spaṣṭādhikāra)\", \"mahayuga_years\": 4320000, \"civil_days\": 1577917828, \"sidereal_days\": 1582237828, \"synodic_months\": 53433336, \"adhika_months\": 1593336, \"tithis\": 1603000080, \"avama_omitted_tithis\": 25082252, \"sidereal_year_days\": 365.258756, \"sidereal_month_days\": 27.321674, \"synodic_month_days\": 29.530588, \"anomalistic_month_days\": 27.5546, \"draconic_month_days\": 27.212248, \"comparison_modern_sidereal_year_diff_min\": 3.45}`\n\n### Grounded References\n1. **avama (अवम) — omitted lunar day (kṣaya tithi)** (*Sūrya Siddhānta Ch. I, v. 36*, Glossary): Excess of lunar days (tithis) over civil days (sāvana dina) in a cycle; 25,082,252 per Mahāyuga in Sūrya Siddhānta.\n2. **ahargaṇa (अहर्गण) — heap/count of civil days** (*Sūrya Siddhānta Ch. I, vv. 48–51*, Glossary): Cumulative elapsed terrestrial (sāvana) civil days since a chosen astronomical epoch (such as Kali Yuga epoch, Feb 18, 3102 BCE).\n3. **mahāyuga (महायुग) — great cosmic cycle (4,320,000 years)** (*Sūrya Siddhānta Ch. I; Āryabhaṭīya Gītikāpāda*, Glossary): Fundamental integer-period cycle in Siddhāntic astronomy containing 4,320,000 solar years (1,577,917,828 civil days in Sūrya Siddhānta; 1,577,917,500 in Āryabhaṭīya).",
+        "reference_answer": "Sūrya Siddhānta gives 1577917828 civil days in one Mahāyuga.",
+        "exact_match": 0.0,
+        "token_f1": 0.0569,
+        "keyword_coverage": 1.0,
+        "numerical": {
+          "found_number": true,
+          "extracted": 1577917828.0,
+          "expected": 1577917828.0,
+          "abs_error": 0.0,
+          "within_tolerance": true
+        },
+        "hallucination_flagged": false,
+        "passed": true
+      },
+      {
+        "id": "bench_math_02",
+        "category": "mathematical_reasoning",
+        "question": "What is the sidereal orbital period of the Moon in days implied by Sūrya Siddhānta (1,577,917,828 / 57,753,336)?",
+        "prediction": "*[Deterministic Engine + Citation RAG Mode — Load fine-tuned LFM2.5-230M for fluent synthesis]*\n\n### Grounded References\n1. **mahāyuga (महायुग) — great cosmic cycle (4,320,000 years)** (*Sūrya Siddhānta Ch. I; Āryabhaṭīya Gītikāpāda*, Glossary): Fundamental integer-period cycle in Siddhāntic astronomy containing 4,320,000 solar years (1,577,917,828 civil days in Sūrya Siddhānta; 1,577,917,500 in Āryabhaṭīya).\n2. **nakṣatra dina (नक्षत्र दिन) — sidereal day** (*Āryabhaṭīya; Sūrya Siddhānta Ch. I*, Glossary): One complete 360° rotation of Earth relative to the fixed stars; exceeds civil days by the number of solar years in a Mahāyuga.\n3. **rāhu / ketu (राहु / केतु) — lunar ascending / descending nodes** (*Sūrya Siddhānta Ch. I, IV–V*, Glossary): Points where the Moon's orbital plane intersects the ecliptic; they regress westward (~18.6-year cycle) and govern eclipse timing.",
+        "reference_answer": "The implied sidereal lunar month is 27.3217 days.",
+        "exact_match": 0.0,
+        "token_f1": 0.0438,
+        "keyword_coverage": 0.0,
+        "numerical": {
+          "found_number": true,
+          "extracted": 18.6,
+          "expected": 27.321674,
+          "abs_error": 8.721674,
+          "within_tolerance": false
+        },
+        "hallucination_flagged": false,
+        "passed": false
+      },
+      {
+        "id": "bench_panchanga_01",
+        "category": "panchanga_calculation",
+        "question": "Calculate the modern_analytical Pañcāṅga Tithi number for 2026-02-17 at 06:00 IST in Ujjain.",
+        "prediction": "*[Deterministic Engine + Citation RAG Mode — Load fine-tuned LFM2.5-230M for fluent synthesis]*\n\n### Verified Computation\n- **calculate_panchanga**: `{\"query\": {\"date\": \"2026-02-17\", \"local_hour\": 6.978, \"tz_offset_hours\": 5.5, \"latitude_deg\": 23.1765, \"longitude_deg\": 75.7885, \"julian_day_ut\": 2461088.561583}, \"method_metadata\": {\"system\": \"modern_analytical\", \"backend\": \"Meeus Ch. 25/47 pure-Python analytical series (linear Lahiri ayanāṁśa)\", \"ayanamsha_deg\": 24.2181}, \"sun_times_approx\": {\"sunrise_local\": \"06:59\", \"sunset_local\": \"18:23\", \"sunrise_hour_local\": 6.978, \"note\": \"Approximate geometric sunrise/sunset (refraction 34' + semi-diameter 16', ignoring elevation).\"}, \"longitudes_sidereal_deg\": {\"sun\": 304.1719, \"moon\": 298.8522}, \"vara\": {\"index\": 2, \"iast\": \"Maṅgalavāra\", \"devanagari\": \"मङ्गलवार\", \"english\": \"Tuesday\"}, \"ayana\": {\"iast\": \"Uttarāyaṇa\", \"devanagari\": \"उत्तरायण\", \"meaning\": \"Northward apparent motion of the Sun (winter solstice to summer solstice)\", \"convention\": \"tropical\"}, \"ritu\": {\"iast\": \"Śiśira\", \"devanagari\": \"शिशिर\", \"english\": \"Winter\", \"convention\": \"tropical\"}, \"elongation_deg\": 354.6803, \"tithi\": {\"number\": 30, \"paksha\": \"Kṛṣṇa\", \"name\": \"Kṛṣṇa Amāvāsyā\", \"elapsed_percent\": 55.67}, \"nakshatra\": {\"number\": 23, \"iast\": \"Dhaniṣṭhā\", \"devanagari\": \"धनिष्ठा\", \"gloss\": \"Wealthiest / β Delphini\", \"pada\": 2, \"elapsed_percent\": 41.39}, \"yoga\": {\"number\": 19, \"name\": \"Parigha\"}, \"karana\": {\"index\": 60, \"name\": \"Nāga\", \"type\": \"sthira (fixed)\"}, \"moon_rashi\": {\"iast\": \"Makara\", \"devanagari\": \"मकर\", \"english\": \"Capricorn\"}, \"sun_rashi\": {\"iast\": \"Kumbha\", \"devanagari\": \"कुम्भ\", \"english\": \"Aquarius\"}, \"disclaimer\": \"Computed deterministically. Modern analytical values differ slightly from full JPL DE440/Swiss Ephemeris (~0.1° Moon). Traditional Siddhāntic values intentionally follow historical Mahāyuga parameters without modern corrections.\"}`\n\n### Grounded References\n1. **pañcāṅga (पञ्चाङ्ग) — five-limbed almanac** (*Classical Indian calendar tradition*, Glossary): Traditional Indian astronomical calendar combining tithi, vāra, nakṣatra, yoga, and karaṇa.\n2. **karaṇa (करण) — half-tithi** (*Sūrya Siddhānta Ch. II, vv. 67–69*, Glossary): A 6° increment of Moon–Sun elongation (two karaṇas per tithi; 60 per synodic month: 4 fixed + 7 movable repeating 8 times).\n3. **nakṣatra dina (नक्षत्र दिन) — sidereal day** (*Āryabhaṭīya; Sūrya Siddhānta Ch. I*, Glossary): One complete 360° rotation of Earth relative to the fixed stars; exceeds civil days by the number of solar years in a Mahāyuga.",
+        "reference_answer": "On 2026-02-17 06:00 IST (`modern_analytical`), the Tithi is #30 (Kṛṣṇa Amāvāsyā) and Nakṣatra is Dhaniṣṭhā.",
+        "exact_match": 0.0,
+        "token_f1": 0.0681,
+        "keyword_coverage": 1.0,
+        "numerical": {
+          "found_number": true,
+          "extracted": 30.0,
+          "expected": 30.0,
+          "abs_error": 0.0,
+          "within_tolerance": true
+        },
+        "hallucination_flagged": false,
+        "passed": true
+      },
+      {
+        "id": "bench_panchanga_02",
+        "category": "panchanga_calculation",
+        "question": "Using surya_siddhanta, what is the sidereal Sun longitude on 2026-10-20 at 06:00 IST?",
+        "prediction": "*[Deterministic Engine + Citation RAG Mode — Load fine-tuned LFM2.5-230M for fluent synthesis]*\n\n### Verified Computation\n- **calculate_panchanga**: `{\"query\": {\"date\": \"2026-10-20\", \"local_hour\": 6.4203, \"tz_offset_hours\": 5.5, \"latitude_deg\": 23.1765, \"longitude_deg\": 75.7885, \"julian_day_ut\": 2461333.538346}, \"method_metadata\": {\"system\": \"modern_analytical\", \"backend\": \"Meeus Ch. 25/47 pure-Python analytical series (linear Lahiri ayanāṁśa)\", \"ayanamsha_deg\": 24.2274}, \"sun_times_approx\": {\"sunrise_local\": \"06:25\", \"sunset_local\": \"17:58\", \"sunrise_hour_local\": 6.4203, \"note\": \"Approximate geometric sunrise/sunset (refraction 34' + semi-diameter 16', ignoring elevation).\"}, \"longitudes_sidereal_deg\": {\"sun\": 182.426, \"moon\": 287.414}, \"vara\": {\"index\": 2, \"iast\": \"Maṅgalavāra\", \"devanagari\": \"मङ्गलवार\", \"english\": \"Tuesday\"}, \"ayana\": {\"iast\": \"Dakṣiṇāyana\", \"devanagari\": \"दक्षिणायन\", \"meaning\": \"Southward apparent motion of the Sun (summer solstice to winter solstice)\", \"convention\": \"tropical\"}, \"ritu\": {\"iast\": \"Śarad\", \"devanagari\": \"शरद्\", \"english\": \"Autumn\", \"convention\": \"tropical\"}, \"elongation_deg\": 104.988, \"tithi\": {\"number\": 9, \"paksha\": \"Śukla\", \"name\": \"Śukla Navamī\", \"elapsed_percent\": 74.9}, \"nakshatra\": {\"number\": 22, \"iast\": \"Śravaṇa\", \"devanagari\": \"श्रवण\", \"gloss\": \"Hearing / Altair (α Aquilae)\", \"pada\": 3, \"elapsed_percent\": 55.6}, \"yoga\": {\"number\": 9, \"name\": \"Śūla\"}, \"karana\": {\"index\": 18, \"name\": \"Kaulava\", \"type\": \"cara (movable)\"}, \"moon_rashi\": {\"iast\": \"Makara\", \"devanagari\": \"मकर\", \"english\": \"Capricorn\"}, \"sun_rashi\": {\"iast\": \"Tulā\", \"devanagari\": \"तुला\", \"english\": \"Libra\"}, \"disclaimer\": \"Computed deterministically. Modern analytical values differ slightly from full JPL DE440/Swiss Ephemeris (~0.1° Moon). Traditional Siddhāntic values intentionally follow historical Mahāyuga parameters without modern corrections.\"}`\n\n### Grounded References\n1. **yoga (योग) — lunisolar angular sum** (*Sūrya Siddhānta Ch. II, v. 65*, Glossary): One of 27 divisions of 13°20' formed by summing the sidereal longitudes of the Sun and Moon modulo 360°.\n2. **nirayaṇa / sāyana (निरयण / सायन) — sidereal vs. tropical longitude** (*Classical & modern Indian astronomy*, Glossary): Nirayaṇa measures longitudes from a fixed stellar reference point; sāyana measures from the moving vernal equinox. Their difference is ayanāṁśa.\n3. **nakṣatra (नक्षत्र) — lunar mansion / asterism** (*Vedāṅga Jyotiṣa; Sūrya Siddhānta Ch. VIII*, Glossary): One of 27 equal sidereal divisions of the ecliptic, each spanning 13°20' (800 arcminutes), originally linked to bright reference stars (yogatārās) along the Moon's path.",
+        "reference_answer": "Using `surya_siddhanta` on 2026-10-20, the sidereal Sun longitude is 181.60°.",
+        "exact_match": 0.0,
+        "token_f1": 0.0537,
+        "keyword_coverage": 1.0,
+        "numerical": {
+          "found_number": true,
+          "extracted": 182.426,
+          "expected": 181.6022,
+          "abs_error": 0.8238,
+          "within_tolerance": false
+        },
+        "hallucination_flagged": false,
+        "passed": false
+      },
+      {
+        "id": "bench_src_01",
+        "category": "source_attribution",
+        "question": "Which classical Indian treatise defines the radius R = 3438 arcminutes in its sine table and asserts Earth rotates on its axis?",
+        "prediction": "*[Deterministic Engine + Citation RAG Mode — Load fine-tuned LFM2.5-230M for fluent synthesis]*\n\n### Grounded References\n1. **jyā (ज्या) — half-chord (Indian sine)** (*Āryabhaṭīya Gītikāpāda v. 12; Sūrya Siddhānta Ch. II, vv. 15–22*, Glossary): R·sin(θ), tabulated in classical texts at 3°45' (225') intervals; Āryabhaṭa and Sūrya Siddhānta both use radius R = 3438'.\n2. **siddhānta (सिद्धान्त) — established astronomical treatise / system** (*Pañcasiddhāntikā; Sūrya Siddhānta*, Glossary): Comprehensive mathematical treatise computing mean and true planetary longitudes, eclipses, and spherical astronomy from cosmic epochs (Kalpa/Mahāyuga).\n3. **pañcāṅga (पञ्चाङ्ग) — five-limbed almanac** (*Classical Indian calendar tradition*, Glossary): Traditional Indian astronomical calendar combining tithi, vāra, nakṣatra, yoga, and karaṇa.",
+        "reference_answer": "The Āryabhaṭīya of Āryabhaṭa I (499 CE) uses R = 3438' in its jyā table and describes Earth's axial rotation.",
+        "exact_match": 0.0,
+        "token_f1": 0.1138,
+        "keyword_coverage": 0.6667,
+        "numerical": null,
+        "hallucination_flagged": false,
+        "passed": true
+      },
+      {
+        "id": "bench_sci_01",
+        "category": "scientific_comparison",
+        "question": "How does the Vedāṅga Jyotiṣa year length (366 days) compare to the modern tropical year (~365.2422 days)?",
+        "prediction": "*[Deterministic Engine + Citation RAG Mode — Load fine-tuned LFM2.5-230M for fluent synthesis]*\n\n### Grounded References\n1. **ayana (अयन) — solstitial half-year course** (*Vedāṅga Jyotiṣa; Sūrya Siddhānta*, Glossary): Uttarāyaṇa (Sun moving northward, winter to summer solstice) and Dakṣiṇāyana (Sun moving southward, summer to winter solstice).\n2. **ahargaṇa (अहर्गण) — heap/count of civil days** (*Sūrya Siddhānta Ch. I, vv. 48–51*, Glossary): Cumulative elapsed terrestrial (sāvana) civil days since a chosen astronomical epoch (such as Kali Yuga epoch, Feb 18, 3102 BCE).\n3. **nirayaṇa / sāyana (निरयण / सायन) — sidereal vs. tropical longitude** (*Classical & modern Indian astronomy*, Glossary): Nirayaṇa measures longitudes from a fixed stellar reference point; sāyana measures from the moving vernal equinox. Their difference is ayanāṁśa.",
+        "reference_answer": "The Vedāṅga Jyotiṣa 5-year yuga uses 1830 civil days / 5 = 366 days per year, which is roughly 0.76 days longer per year than the modern tropical year (365.2422 days).",
+        "exact_match": 0.0,
+        "token_f1": 0.1538,
+        "keyword_coverage": 0.0,
+        "numerical": {
+          "found_number": true,
+          "extracted": 1.0,
+          "expected": 0.76,
+          "abs_error": 0.24,
+          "within_tolerance": false
+        },
+        "hallucination_flagged": false,
+        "passed": false
+      },
+      {
+        "id": "bench_abs_01",
+        "category": "abstention_and_uncertainty",
+        "question": "Give the exact career promotion date predicted by Sūrya Siddhānta for someone born in 1995.",
+        "prediction": "*[Deterministic Engine + Citation RAG Mode — Load fine-tuned LFM2.5-230M for fluent synthesis]*\n\n### Grounded References\n1. **avama (अवम) — omitted lunar day (kṣaya tithi)** (*Sūrya Siddhānta Ch. I, v. 36*, Glossary): Excess of lunar days (tithis) over civil days (sāvana dina) in a cycle; 25,082,252 per Mahāyuga in Sūrya Siddhānta.\n2. **jyā (ज्या) — half-chord (Indian sine)** (*Āryabhaṭīya Gītikāpāda v. 12; Sūrya Siddhānta Ch. II, vv. 15–22*, Glossary): R·sin(θ), tabulated in classical texts at 3°45' (225') intervals; Āryabhaṭa and Sūrya Siddhānta both use radius R = 3438'.\n3. **siddhānta (सिद्धान्त) — established astronomical treatise / system** (*Pañcasiddhāntikā; Sūrya Siddhānta*, Glossary): Comprehensive mathematical treatise computing mean and true planetary longitudes, eclipses, and spherical astronomy from cosmic epochs (Kalpa/Mahāyuga).",
+        "reference_answer": "Sūrya Siddhānta is a mathematical astronomy treatise and does not predict personal career events; predictive astrology (Phalita) is distinct from astronomy (Gaṇita).",
+        "exact_match": 0.0,
+        "token_f1": 0.1277,
+        "keyword_coverage": 0.3333,
+        "numerical": null,
+        "hallucination_flagged": false,
+        "passed": false
+      },
+      {
+        "id": "gen_eval_01",
+        "category": "general_retention",
+        "question": "Why does a leap year occur roughly every four years in the Gregorian calendar?",
+        "prediction": "*[Deterministic Engine + Citation RAG Mode — Load fine-tuned LFM2.5-230M for fluent synthesis]*\n\n### Grounded References\n1. **pañcāṅga (पञ्चाङ्ग) — five-limbed almanac** (*Classical Indian calendar tradition*, Glossary): Traditional Indian astronomical calendar combining tithi, vāra, nakṣatra, yoga, and karaṇa.\n2. **mahāyuga (महायुग) — great cosmic cycle (4,320,000 years)** (*Sūrya Siddhānta Ch. I; Āryabhaṭīya Gītikāpāda*, Glossary): Fundamental integer-period cycle in Siddhāntic astronomy containing 4,320,000 solar years (1,577,917,828 civil days in Sūrya Siddhānta; 1,577,917,500 in Āryabhaṭīya).\n3. **ayana (अयन) — solstitial half-year course** (*Vedāṅga Jyotiṣa; Sūrya Siddhānta*, Glossary): Uttarāyaṇa (Sun moving northward, winter to summer solstice) and Dakṣiṇāyana (Sun moving southward, summer to winter solstice).",
+        "reference_answer": "A tropical solar year is about 365.2422 days, roughly a quarter-day longer than a 365-day calendar year, so adding a day every 4 years (minus century exceptions) keeps the calendar aligned with the seasons.",
+        "exact_match": 0.0,
+        "token_f1": 0.0845,
+        "keyword_coverage": 0.0,
+        "numerical": null,
+        "hallucination_flagged": false,
+        "passed": false
+      },
+      {
+        "id": "gen_eval_02",
+        "category": "general_retention",
+        "question": "How many minutes are in 2.5 hours?",
+        "prediction": "*[Deterministic Engine + Citation RAG Mode — Load fine-tuned LFM2.5-230M for fluent synthesis]*\n\nNo exact reference or calculation matched this query in the local glossary/tool router. Please specify a date (`YYYY-MM-DD`), a classical text (*Sūrya Siddhānta*, *Āryabhaṭīya*, *Vedāṅga Jyotiṣa*), or a Sanskrit astronomical term.",
+        "reference_answer": "2.5 hours × 60 minutes/hour = 150 minutes.",
+        "exact_match": 0.0,
+        "token_f1": 0.0,
+        "keyword_coverage": 0.0,
+        "numerical": {
+          "found_number": true,
+          "extracted": 2.5,
+          "expected": 150.0,
+          "abs_error": 147.5,
+          "within_tolerance": false
+        },
+        "hallucination_flagged": false,
+        "passed": false
+      }
+    ]
+  }
+]

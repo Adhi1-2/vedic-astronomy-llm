@@ -12,7 +12,11 @@ from pathlib import Path
 from typing import Any
 
 from src.data.formatter import read_jsonl, render_with_tokenizer
-from src.training.model_loader import inspect_model_architecture, load_lfm2_model_and_tokenizer
+from src.training.model_loader import (
+    DEFAULT_LFM2_TARGET_MODULES,
+    inspect_model_architecture,
+    load_lfm2_model_and_tokenizer,
+)
 from src.utils.hardware import detect_hardware, select_training_profile
 from src.utils.tracking import generate_run_id, write_experiment_manifest
 
@@ -77,6 +81,7 @@ def run_training(
     method_override: str | None = None,
     profile_override: str | None = None,
     max_steps_override: int | None = None,
+    max_seq_length_override: int | None = None,
     resume_from_checkpoint: str | bool | None = "auto",
     run_sanity_batch: bool = True,
 ) -> dict[str, Any]:
@@ -123,7 +128,7 @@ def run_training(
     if method == "lora":
         from peft import LoraConfig
 
-        targets = arch["recommended_lora_targets"] or lora_cfg.get("target_modules", ["in_proj", "out_proj", "w1", "w2", "w3"])
+        targets = arch["recommended_lora_targets"] or lora_cfg.get("target_modules", DEFAULT_LFM2_TARGET_MODULES)
         peft_config = LoraConfig(
             r=int(lora_cfg.get("r", 16)),
             lora_alpha=int(lora_cfg.get("lora_alpha", 32)),
@@ -155,6 +160,11 @@ def run_training(
         log_gpu_memory("after_sanity")
 
     max_steps = int(max_steps_override) if max_steps_override is not None else int(profile.get("max_steps", -1))
+    effective_max_len = int(
+        max_seq_length_override
+        if max_seq_length_override is not None
+        else profile.get("max_seq_length", training_cfg.get("data", {}).get("max_seq_length", 1024))
+    )
 
     sft_kwargs: dict[str, Any] = {
         "output_dir": str(out_dir),
@@ -169,11 +179,13 @@ def run_training(
         "num_train_epochs": float(opt_cfg.get("num_train_epochs", 3)),
         "max_steps": max_steps,
         "logging_steps": int(opt_cfg.get("logging_steps", 10)),
+        "save_strategy": "steps",
         "save_steps": int(opt_cfg.get("save_steps", 100)),
         "save_total_limit": int(opt_cfg.get("save_total_limit", 3)),
         "eval_strategy": "steps" if val_ds is not None else "no",
         "eval_steps": int(opt_cfg.get("eval_steps", 100)) if val_ds is not None else None,
         "load_best_model_at_end": bool(opt_cfg.get("load_best_model_at_end", True)) if val_ds is not None else False,
+        "metric_for_best_model": str(opt_cfg.get("metric_for_best_model", "eval_loss")) if val_ds is not None else None,
         "bf16": precision == "bf16",
         "fp16": precision == "fp16",
         "optim": str(profile.get("optimizer", "adamw_torch")),
@@ -182,7 +194,7 @@ def run_training(
         "seed": seed,
         "report_to": "none",
         "dataset_text_field": "text",
-        "max_length": int(profile.get("max_seq_length", 1024)),
+        "max_length": effective_max_len,
     }
 
     # Handle TRL minor signature differences cleanly across versions
@@ -197,14 +209,18 @@ def run_training(
             if logs and torch.cuda.is_available():
                 logs["gpu_mem_peak_gb"] = round(torch.cuda.max_memory_allocated() / (1024**3), 3)
 
-    trainer = SFTTrainer(
-        model=model,
-        args=sft_args,
-        train_dataset=train_ds,
-        eval_dataset=val_ds,
-        peft_config=peft_config,
-        callbacks=[MemoryMonitorCallback()],
-    )
+    trainer_kwargs: dict[str, Any] = {
+        "model": model,
+        "args": sft_args,
+        "train_dataset": train_ds,
+        "eval_dataset": val_ds,
+        "peft_config": peft_config,
+        "callbacks": [MemoryMonitorCallback()],
+    }
+    try:
+        trainer = SFTTrainer(processing_class=tokenizer, **trainer_kwargs)
+    except TypeError:
+        trainer = SFTTrainer(tokenizer=tokenizer, **trainer_kwargs)
 
     resume_path: str | bool | None = None
     if resume_from_checkpoint == "auto":

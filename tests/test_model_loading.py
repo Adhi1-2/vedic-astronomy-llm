@@ -33,11 +33,15 @@ class _FakeModel:
         return [_FakeParam(), _FakeParam()]
 
     def named_modules(self):
-        yield "layers.0.in_proj", _FakeLinear()
-        yield "layers.0.out_proj", _FakeLinear()
-        yield "layers.0.w1", _FakeLinear()
-        yield "layers.0.w2", _FakeLinear()
-        yield "layers.0.w3", _FakeLinear()
+        yield "model.layers.0.conv.in_proj", _FakeLinear()
+        yield "model.layers.0.conv.out_proj", _FakeLinear()
+        yield "model.layers.2.self_attn.q_proj", _FakeLinear()
+        yield "model.layers.2.self_attn.k_proj", _FakeLinear()
+        yield "model.layers.2.self_attn.v_proj", _FakeLinear()
+        yield "model.layers.2.self_attn.out_proj", _FakeLinear()
+        yield "model.layers.0.feed_forward.w1", _FakeLinear()
+        yield "model.layers.0.feed_forward.w2", _FakeLinear()
+        yield "model.layers.0.feed_forward.w3", _FakeLinear()
         yield "lm_head", _FakeLinear()
 
 
@@ -53,14 +57,20 @@ class _FakeTokenizer:
 
 def test_base_model_yaml_and_inspection():
     cfg = load_yaml("configs/base_model.yaml")
+    train_cfg = load_yaml("configs/training.yaml")
     assert cfg["model_id"] == "LiquidAI/LFM2.5-230M"
     assert cfg["architecture"]["num_hidden_layers"] == 14
+    assert cfg["architecture"]["tie_word_embeddings"] is True
     assert cfg["peft"]["recommended_target_modules"] == DEFAULT_LFM2_TARGET_MODULES
+    assert train_cfg["lora"]["target_modules"] == DEFAULT_LFM2_TARGET_MODULES
+    for attn_mod in ("q_proj", "k_proj", "v_proj", "out_proj"):
+        assert attn_mod in DEFAULT_LFM2_TARGET_MODULES
 
     report = inspect_model_architecture(_FakeModel(), _FakeTokenizer())
     assert report["model_type"] == "lfm2"
     assert report["total_parameters"] == 200
     assert report["chat_template_supported"] is True
+    assert report["recommended_lora_targets"] == DEFAULT_LFM2_TARGET_MODULES
     assert "lm_head" not in report["linear_leaf_modules"]
 
 

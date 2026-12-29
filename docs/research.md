@@ -8,12 +8,12 @@
   - 8 stateful gated short-range convolution blocks (`conv_L_cache: 3`)
   - 6 Grouped-Query Attention (GQA) blocks (`num_attention_heads: 16`, `num_key_value_heads: 8`)
   - Layer pattern: `["conv", "conv", "full_attention", "conv", "full_attention", "conv", "full_attention", "conv", "full_attention", "conv", "full_attention", "conv", "full_attention", "conv"]`
-- **Dimensions:** `hidden_size = 1024`, `intermediate_size = 2560`, `vocab_size = 65536`.
+- **Dimensions:** `hidden_size = 1024`, `intermediate_size = 2560`, `vocab_size = 65536`, `tie_word_embeddings = true`.
 - **Context Length:** `max_position_embeddings = 128000` (recommended stable window: `32,768`).
 - **Chat Template:** ChatML-style special tokens (`<|startoftext|>`, `<|im_start|>`, `<|im_end|>`). Always use `tokenizer.apply_chat_template(...)` at runtime rather than manual concatenation.
 - **Fine-Tuning Compatibility:**
   - `transformers >= 5.0.0`, `peft`, `trl`
-  - PEFT LoRA target modules: `["in_proj", "out_proj", "w1", "w2", "w3"]` (different from Llama's `q_proj/k_proj/v_proj/o_proj`!)
+  - PEFT LoRA target modules: `["q_proj", "k_proj", "v_proj", "out_proj", "in_proj", "w1", "w2", "w3"]` (GQA attention: `q_proj/k_proj/v_proj/out_proj`; gated short-conv: `in_proj/out_proj`; SwiGLU MLP: `w1/w2/w3`). Note that `o_proj`, `gate_proj`, `up_proj`, and `down_proj` do **not** exist in `Lfm2ForCausalLM`.
   - Full fine-tuning is also very feasible on Colab Pro (L4/A100) because 230M parameters fit easily in VRAM (~460 MB weights + ~3–4 GB optimizer states in AdamW FP32 master weights).
 - **License:** **LFM Open License v1.0** — Apache-2.0-based open weights; free commercial use under $10M USD annual revenue (group-wide); research/education/non-profits exempt; no copyleft requirement on custom fine-tuned weights (revenue cap still applies).
 

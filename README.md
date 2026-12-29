@@ -24,9 +24,9 @@ A 230M-parameter model cannot reliably memorize multi-century ephemerides or exe
 
 > **Training Environment:** Google Colab is the **mandatory** primary training environment. This repository automatically detects free-tier **T4 (FP16 LoRA)** and Colab Pro **L4/A100 (BF16 Full Fine-Tuning / LoRA)** GPUs.
 
-1. **Push this repository to GitHub** (`https://github.com/USERNAME/vedic-astronomy-llm`).
+1. **Push this repository to GitHub** (`https://github.com/Adhi1-2/vedic-astronomy-llm`).
 2. **Open `notebooks/Vedic_Astronomy_LFM2_230M_Training.ipynb` in Google Colab** and set **Runtime → Change runtime type → GPU** (T4, L4, or A100).
-3. **Section 1 — Project Initialization:** Set `GITHUB_REPO_URL` (replace `USERNAME`), clone, and install dependencies (`transformers>=5.0.0`, `peft`, `trl`, `datasets`, `accelerate`).
+3. **Section 1 — Project Initialization:** Verify `GITHUB_REPO_URL` (`https://github.com/Adhi1-2/vedic-astronomy-llm.git`), clone, and install dependencies (`transformers>=5.0.0`, `peft`, `trl`, `datasets`, `accelerate`).
 4. **Section 2 — Google Drive Integration:** Mount Google Drive to create persistent storage:
    ```
    MyDrive/VedicAstronomyLLM/
@@ -38,7 +38,7 @@ A 230M-parameter model cannot reliably memorize multi-century ephemerides or exe
    └── evaluations/    # Benchmark JSON & Markdown reports
    ```
 5. **Section 3 — GPU Detection:** Automatically selects `colab_t4_16gb`, `colab_l4_24gb`, or `colab_a100_40gb`.
-6. **Section 4 — Base Model Inspection:** Loads `LiquidAI/LFM2.5-230M`, validates `tokenizer.apply_chat_template`, inspects LoRA targets (`in_proj`, `out_proj`, `w1`, `w2`, `w3`), and runs baseline inference.
+6. **Section 4 — Base Model Inspection:** Loads `LiquidAI/LFM2.5-230M`, validates `tokenizer.apply_chat_template`, inspects LoRA targets (`q_proj`, `k_proj`, `v_proj`, `out_proj`, `in_proj`, `w1`, `w2`, `w3`), and runs baseline inference.
 7. **Sections 5–7 — Dataset Acquisition, Processing & Inspection:** Downloads only `approved` public-domain/open sources (`datasets/dataset_catalog.yaml`), cleans OCR noise, separates astronomy from predictive astrology, deduplicates, builds the 6 specialized datasets + held-out benchmark, and plots token lengths.
 8. **Sections 8–9 — Fine-Tuning & Checkpoint Recovery:** Runs a finite-loss gradient sanity check, monitors VRAM, trains with `RESUME_CHECKPOINT="auto"` on Google Drive, and writes a SHA-256 experiment manifest.
 9. **Sections 10–11 — Evaluation & Model Export:** Compares `base_lfm25_230m` vs `finetuned_hybrid_lfm25` vs `deterministic_tools_rag`, exports merged BF16 Hugging Face weights, verifies reload, and prints optional MLX/GGUF commands.

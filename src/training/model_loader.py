@@ -2,9 +2,24 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from typing import Any
 
-DEFAULT_LFM2_TARGET_MODULES = ["in_proj", "out_proj", "w1", "w2", "w3"]
+# Lfm2ForCausalLM uses:
+#   - Lfm2Attention (GQA):   q_proj, k_proj, v_proj, out_proj
+#   - Lfm2ShortConv (conv):  in_proj, out_proj
+#   - Lfm2MLP (SwiGLU):      w1, w2, w3
+DEFAULT_LFM2_TARGET_MODULES = [
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "out_proj",
+    "in_proj",
+    "w1",
+    "w2",
+    "w3",
+]
 
 
 def inspect_model_architecture(model: Any, tokenizer: Any) -> dict[str, Any]:
@@ -68,11 +83,23 @@ def load_lfm2_model_and_tokenizer(
     device_map: str = "auto",
     trust_remote_code: bool = False,
 ) -> tuple[Any, Any]:
-    """Load LFM2.5-230M model and tokenizer safely with pad_token configuration."""
+    """Load LFM2.5-230M (merged model or PEFT LoRA adapter dir) and tokenizer safely."""
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    tokenizer = AutoTokenizer.from_pretrained(model_id, revision=revision, trust_remote_code=trust_remote_code)
+    model_path = Path(model_id)
+    adapter_cfg_path = model_path / "adapter_config.json"
+    is_adapter = adapter_cfg_path.exists()
+
+    if is_adapter:
+        adapter_meta = json.loads(adapter_cfg_path.read_text(encoding="utf-8"))
+        base_model_id = str(adapter_meta.get("base_model_name_or_path") or "LiquidAI/LFM2.5-230M")
+        tok_source = str(model_path) if (model_path / "tokenizer_config.json").exists() else base_model_id
+    else:
+        base_model_id = model_id
+        tok_source = model_id
+
+    tokenizer = AutoTokenizer.from_pretrained(tok_source, revision=revision, trust_remote_code=trust_remote_code)
     if tokenizer.pad_token is None and tokenizer.eos_token is not None:
         tokenizer.pad_token = tokenizer.eos_token
 
@@ -86,12 +113,17 @@ def load_lfm2_model_and_tokenizer(
         dtype = torch.bfloat16 if (torch.cuda.is_available() and torch.cuda.is_bf16_supported()) else torch.float32
 
     model = AutoModelForCausalLM.from_pretrained(
-        model_id,
+        base_model_id,
         revision=revision,
         dtype=dtype,
         device_map=device_map,
         trust_remote_code=trust_remote_code,
     )
+    if is_adapter:
+        from peft import PeftModel
+
+        model = PeftModel.from_pretrained(model, str(model_path))
+
     if hasattr(model.config, "use_cache"):
         model.config.use_cache = True
     return model, tokenizer

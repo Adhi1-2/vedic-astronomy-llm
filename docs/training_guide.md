@@ -9,9 +9,9 @@ Upload or open `notebooks/Vedic_Astronomy_LFM2_230M_Training.ipynb` from your Gi
 - Go to **Runtime → Change runtime type → Hardware accelerator → GPU** (Free Tier `T4` or Pro `L4` / `A100`).
 
 ### Step 2: Configure Repository URL
-In Section 1 of the notebook, replace `USERNAME` with your GitHub username:
+In Section 1 of the notebook, confirm the repository URL:
 ```python
-GITHUB_REPO_URL = "https://github.com/USERNAME/vedic-astronomy-llm.git"
+GITHUB_REPO_URL = "https://github.com/Adhi1-2/vedic-astronomy-llm.git"
 ```
 
 ### Step 3: Automatic Hardware Detection & Profile Selection

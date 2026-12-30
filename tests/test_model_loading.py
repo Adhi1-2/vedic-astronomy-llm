@@ -84,3 +84,65 @@ def test_hardware_detection_and_profile_selection():
     assert t4["method"] == "lora" and t4["precision"] == "fp16"
     a100 = select_training_profile(train_cfg, hw=hw, override_profile="colab_a100_40gb")
     assert a100["method"] == "full_ft" and a100["precision"] == "bf16"
+
+
+def test_sft_config_and_trainer_compatibility_v5_and_v4():
+    from src.training.trainer import build_compatible_sft_config, build_compatible_sft_trainer
+
+    # Simulate transformers >= 5.0 + TRL >= 1.x (no warmup_ratio, no max_seq_length)
+    class _SFTConfigV5:
+        def __init__(self, output_dir, warmup_steps=0, max_length=1024, eval_strategy="no", dataset_text_field="text"):
+            self.kwargs = {
+                "output_dir": output_dir,
+                "warmup_steps": warmup_steps,
+                "max_length": max_length,
+                "eval_strategy": eval_strategy,
+                "dataset_text_field": dataset_text_field,
+            }
+
+    cfg5 = build_compatible_sft_config(
+        _SFTConfigV5,
+        {
+            "output_dir": "ckpts",
+            "max_length": 512,
+            "eval_strategy": "steps",
+            "dataset_text_field": "text",
+            "nonexistent_future_flag": True,
+        },
+        warmup_ratio=0.05,
+    )
+    assert cfg5.kwargs["warmup_steps"] == 0.05
+    assert cfg5.kwargs["max_length"] == 512
+    assert cfg5.kwargs["eval_strategy"] == "steps"
+    assert "nonexistent_future_flag" not in cfg5.kwargs
+
+    # Simulate older transformers 4.x + TRL 0.x (warmup_ratio, max_seq_length, evaluation_strategy)
+    class _SFTConfigV4:
+        def __init__(self, output_dir, warmup_ratio=0.0, max_seq_length=1024, evaluation_strategy="no"):
+            self.kwargs = {
+                "output_dir": output_dir,
+                "warmup_ratio": warmup_ratio,
+                "max_seq_length": max_seq_length,
+                "evaluation_strategy": evaluation_strategy,
+            }
+
+    cfg4 = build_compatible_sft_config(
+        _SFTConfigV4,
+        {"output_dir": "ckpts", "max_length": 768, "eval_strategy": "steps"},
+        warmup_ratio=0.1,
+    )
+    assert cfg4.kwargs["warmup_ratio"] == 0.1
+    assert cfg4.kwargs["max_seq_length"] == 768
+    assert cfg4.kwargs["evaluation_strategy"] == "steps"
+
+    # Simulate TRL 1.x (processing_class) vs older TRL (tokenizer)
+    class _TrainerV1:
+        def __init__(self, model, args, processing_class=None):
+            self.tok = processing_class
+
+    class _TrainerV0:
+        def __init__(self, model, args, tokenizer=None):
+            self.tok = tokenizer
+
+    assert build_compatible_sft_trainer(_TrainerV1, tokenizer="TOK", model="M", args="A").tok == "TOK"
+    assert build_compatible_sft_trainer(_TrainerV0, tokenizer="TOK", model="M", args="A").tok == "TOK"

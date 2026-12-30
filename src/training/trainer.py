@@ -6,6 +6,7 @@ Google Drive, GPU memory monitoring, sanity-check step verification, and manifes
 
 from __future__ import annotations
 
+import inspect
 import json
 import os
 from pathlib import Path
@@ -55,6 +56,101 @@ def log_gpu_memory(prefix: str = "") -> dict[str, float]:
     except ImportError:
         pass
     return {"allocated_gb": 0.0, "reserved_gb": 0.0, "peak_gb": 0.0}
+
+
+def _accepted_kwargs(cls_or_fn: Any) -> tuple[set[str], bool]:
+    """Return (parameter_names, accepts_var_kwargs) for a class or callable."""
+    sig = inspect.signature(cls_or_fn.__init__ if inspect.isclass(cls_or_fn) else cls_or_fn)
+    names: set[str] = set()
+    has_varkw = False
+    for name, param in sig.parameters.items():
+        if name == "self":
+            continue
+        if param.kind == inspect.Parameter.VAR_KEYWORD:
+            has_varkw = True
+        elif param.kind in (inspect.Parameter.POSITIONAL_OR_KEYWORD, inspect.Parameter.KEYWORD_ONLY):
+            names.add(name)
+    return names, has_varkw
+
+
+def build_compatible_sft_config(
+    sft_config_cls: Any,
+    raw_kwargs: dict[str, Any],
+    *,
+    warmup_ratio: float | None = None,
+    run_id: str = "run",
+) -> Any:
+    """Instantiate TRL SFTConfig safely across transformers 4.x/5.x and TRL 0.x/1.x.
+
+    Handles breaking renames/removals via signature introspection rather than
+    blind try/except TypeError fallbacks:
+      - transformers >= 5.0 removed `warmup_ratio`; `warmup_steps` accepts a float ratio in [0, 1).
+      - TRL renamed `max_seq_length` -> `max_length`.
+      - transformers renamed `evaluation_strategy` -> `eval_strategy`.
+      - Drops any remaining unsupported kwargs with an explicit warning.
+    """
+    kwargs = dict(raw_kwargs)
+    accepted, has_varkw = _accepted_kwargs(sft_config_cls)
+
+    if not has_varkw:
+        # Handle warmup_ratio -> warmup_steps (float ratio in transformers 5.x)
+        if warmup_ratio is not None:
+            if "warmup_ratio" in accepted:
+                kwargs["warmup_ratio"] = float(warmup_ratio)
+                kwargs.pop("warmup_steps", None)
+            elif "warmup_steps" in accepted:
+                kwargs["warmup_steps"] = float(warmup_ratio)
+                kwargs.pop("warmup_ratio", None)
+                print(f"[{run_id}] Compatibility: mapped warmup_ratio={warmup_ratio} -> warmup_steps={float(warmup_ratio)} (transformers 5.x/TRL 1.x).")
+        elif "warmup_ratio" in kwargs and "warmup_ratio" not in accepted:
+            ratio = float(kwargs.pop("warmup_ratio"))
+            if "warmup_steps" in accepted:
+                kwargs["warmup_steps"] = ratio
+                print(f"[{run_id}] Compatibility: mapped warmup_ratio={ratio} -> warmup_steps={ratio}.")
+
+        # Handle max_length <-> max_seq_length
+        if "max_length" in kwargs and "max_length" not in accepted and "max_seq_length" in accepted:
+            kwargs["max_seq_length"] = kwargs.pop("max_length")
+        elif "max_seq_length" in kwargs and "max_seq_length" not in accepted and "max_length" in accepted:
+            kwargs["max_length"] = kwargs.pop("max_seq_length")
+
+        # Handle eval_strategy <-> evaluation_strategy
+        if "eval_strategy" in kwargs and "eval_strategy" not in accepted and "evaluation_strategy" in accepted:
+            kwargs["evaluation_strategy"] = kwargs.pop("eval_strategy")
+        elif "evaluation_strategy" in kwargs and "evaluation_strategy" not in accepted and "eval_strategy" in accepted:
+            kwargs["eval_strategy"] = kwargs.pop("evaluation_strategy")
+
+        # Remove None optional fields & any unknown keys safely
+        dropped = sorted(k for k in list(kwargs.keys()) if k not in accepted)
+        if dropped:
+            print(f"[{run_id}] Compatibility: dropping unsupported SFTConfig kwargs: {dropped}")
+            for k in dropped:
+                kwargs.pop(k, None)
+    elif warmup_ratio is not None:
+        kwargs["warmup_ratio"] = float(warmup_ratio)
+
+    return sft_config_cls(**kwargs)
+
+
+def build_compatible_sft_trainer(
+    sft_trainer_cls: Any,
+    *,
+    tokenizer: Any,
+    **trainer_kwargs: Any,
+) -> Any:
+    """Instantiate TRL SFTTrainer using `processing_class` (TRL >= 0.12) or `tokenizer`."""
+    accepted, has_varkw = _accepted_kwargs(sft_trainer_cls)
+    kwargs = dict(trainer_kwargs)
+    if "processing_class" in accepted or has_varkw:
+        kwargs["processing_class"] = tokenizer
+    elif "tokenizer" in accepted:
+        kwargs["tokenizer"] = tokenizer
+    if not has_varkw:
+        dropped = sorted(k for k in list(kwargs.keys()) if k not in accepted)
+        if dropped:
+            for k in dropped:
+                kwargs.pop(k, None)
+    return sft_trainer_cls(**kwargs)
 
 
 def build_hf_text_dataset(jsonl_path: str | Path, tokenizer: Any) -> Any:
@@ -150,7 +246,13 @@ def run_training(
     val_ds = build_hf_text_dataset(val_path, tokenizer) if val_path.exists() else None
 
     if run_sanity_batch and len(train_ds) > 0:
-        sample_toks = tokenizer(train_ds[0]["text"], return_tensors="pt", truncation=True, max_length=256)
+        sample_toks = tokenizer(
+            train_ds[0]["text"],
+            return_tensors="pt",
+            truncation=True,
+            max_length=256,
+            add_special_tokens=False,
+        )
         device = next(model.parameters()).device
         sample_toks = {k: v.to(device) for k, v in sample_toks.items()}
         model.train()
@@ -159,6 +261,8 @@ def run_training(
             raise RuntimeError(f"Sanity check failed: non-finite loss {out.loss}")
         out.loss.backward()
         model.zero_grad(set_to_none=True)
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
         print(f"[{run_id}] Sanity batch passed | loss={float(out.loss.detach().cpu()):.4f}")
         log_gpu_memory("after_sanity")
 
@@ -175,17 +279,23 @@ def run_training(
     eval_steps_val = int(opt_cfg.get("eval_steps", 100)) if val_ds is not None else None
     save_steps_val = int(opt_cfg.get("save_steps", 100))
     load_best = bool(opt_cfg.get("load_best_model_at_end", True)) if val_ds is not None else False
-    if load_best and eval_steps_val and (save_steps_val % eval_steps_val != 0):
+
+    eff_batch = max(1, per_device_bs * grad_accum)
+    steps_per_epoch = max(1, (len(train_ds) + eff_batch - 1) // eff_batch)
+    est_total_steps = max_steps if max_steps > 0 else max(1, int(round(steps_per_epoch * num_epochs)))
+    if val_ds is not None and est_total_steps < save_steps_val:
+        new_step = max(1, est_total_steps // 2) if est_total_steps >= 2 else 1
+        print(
+            f"[{run_id}] Auto-adjusting eval_steps/save_steps from {eval_steps_val}/{save_steps_val} "
+            f"to {new_step} because estimated total steps = {est_total_steps} (train={len(train_ds)}, eff_batch={eff_batch})."
+        )
+        eval_steps_val = new_step
+        save_steps_val = new_step
+    elif load_best and eval_steps_val and (save_steps_val % eval_steps_val != 0):
         print(f"[{run_id}] Aligning save_steps ({save_steps_val}) to eval_steps ({eval_steps_val}) for load_best_model_at_end.")
         save_steps_val = eval_steps_val
 
-    eff_batch = max(1, per_device_bs * grad_accum)
-    est_total_steps = max_steps if max_steps > 0 else max(1, int((len(train_ds) + eff_batch - 1) // eff_batch * num_epochs))
-    if est_total_steps < save_steps_val:
-        print(
-            f"[{run_id}] Note: estimated total steps ({est_total_steps}) < save_steps ({save_steps_val}); "
-            "lowering eval_steps/save_steps may help capture intermediate checkpoints on small datasets."
-        )
+    warmup_ratio_val = opt_cfg.get("warmup_ratio", 0.05)
 
     sft_kwargs: dict[str, Any] = {
         "output_dir": str(out_dir),
@@ -194,19 +304,16 @@ def run_training(
         "gradient_accumulation_steps": grad_accum,
         "learning_rate": lr,
         "weight_decay": float(opt_cfg.get("weight_decay", 0.01)),
-        "warmup_ratio": float(opt_cfg.get("warmup_ratio", 0.05)),
         "lr_scheduler_type": str(opt_cfg.get("lr_scheduler_type", "cosine")),
         "max_grad_norm": float(opt_cfg.get("max_grad_norm", 1.0)),
         "num_train_epochs": num_epochs,
         "max_steps": max_steps,
-        "logging_steps": int(opt_cfg.get("logging_steps", 10)),
+        "logging_steps": min(int(opt_cfg.get("logging_steps", 10)), max(1, est_total_steps)),
         "save_strategy": "steps",
         "save_steps": save_steps_val,
         "save_total_limit": int(opt_cfg.get("save_total_limit", 3)),
         "eval_strategy": "steps" if val_ds is not None else "no",
-        "eval_steps": eval_steps_val,
         "load_best_model_at_end": load_best,
-        "metric_for_best_model": str(opt_cfg.get("metric_for_best_model", "eval_loss")) if val_ds is not None else None,
         "bf16": precision == "bf16",
         "fp16": precision == "fp16",
         "optim": str(profile.get("optimizer", "adamw_torch")),
@@ -217,31 +324,32 @@ def run_training(
         "dataset_text_field": "text",
         "max_length": effective_max_len,
     }
+    if val_ds is not None:
+        sft_kwargs["eval_steps"] = eval_steps_val
+        sft_kwargs["metric_for_best_model"] = str(opt_cfg.get("metric_for_best_model", "eval_loss"))
 
-    # Handle TRL minor signature differences cleanly across versions
-    try:
-        sft_args = SFTConfig(**sft_kwargs)
-    except TypeError:
-        sft_kwargs["max_seq_length"] = sft_kwargs.pop("max_length")
-        sft_args = SFTConfig(**sft_kwargs)
+    sft_args = build_compatible_sft_config(
+        SFTConfig,
+        sft_kwargs,
+        warmup_ratio=float(warmup_ratio_val) if warmup_ratio_val is not None else None,
+        run_id=run_id,
+    )
 
     class MemoryMonitorCallback(TrainerCallback):
         def on_log(self, args, state, control, logs=None, **kwargs):
             if logs and torch.cuda.is_available():
                 logs["gpu_mem_peak_gb"] = round(torch.cuda.max_memory_allocated() / (1024**3), 3)
 
-    trainer_kwargs: dict[str, Any] = {
-        "model": model,
-        "args": sft_args,
-        "train_dataset": train_ds,
-        "eval_dataset": val_ds,
-        "peft_config": peft_config,
-        "callbacks": [MemoryMonitorCallback()],
-    }
-    try:
-        trainer = SFTTrainer(processing_class=tokenizer, **trainer_kwargs)
-    except TypeError:
-        trainer = SFTTrainer(tokenizer=tokenizer, **trainer_kwargs)
+    trainer = build_compatible_sft_trainer(
+        SFTTrainer,
+        tokenizer=tokenizer,
+        model=model,
+        args=sft_args,
+        train_dataset=train_ds,
+        eval_dataset=val_ds,
+        peft_config=peft_config,
+        callbacks=[MemoryMonitorCallback()],
+    )
 
     resume_path: str | bool | None = None
     if isinstance(resume_from_checkpoint, str):

@@ -111,10 +111,13 @@ def run_training(
     seed = int(exp_cfg.get("seed", 42))
     torch.manual_seed(seed)
 
+    # Under AMP fp16=True, load master weights in fp32 so GradScaler does not fail
+    # with "Attempting to unscale FP16 gradients".
+    load_dtype = "fp32" if precision == "fp16" else precision
     model, tokenizer = load_lfm2_model_and_tokenizer(
         model_id=model_cfg.get("model_id", "LiquidAI/LFM2.5-230M"),
         revision=model_cfg.get("revision", "main"),
-        dtype_str=precision,
+        dtype_str=load_dtype,
         device_map="auto" if hw.gpu_available else None,
         trust_remote_code=bool(model_cfg.get("trust_remote_code", False)),
     )
@@ -166,25 +169,43 @@ def run_training(
         else profile.get("max_seq_length", training_cfg.get("data", {}).get("max_seq_length", 1024))
     )
 
+    per_device_bs = int(profile.get("per_device_train_batch_size", 4))
+    grad_accum = int(profile.get("gradient_accumulation_steps", 8))
+    num_epochs = float(opt_cfg.get("num_train_epochs", 3))
+    eval_steps_val = int(opt_cfg.get("eval_steps", 100)) if val_ds is not None else None
+    save_steps_val = int(opt_cfg.get("save_steps", 100))
+    load_best = bool(opt_cfg.get("load_best_model_at_end", True)) if val_ds is not None else False
+    if load_best and eval_steps_val and (save_steps_val % eval_steps_val != 0):
+        print(f"[{run_id}] Aligning save_steps ({save_steps_val}) to eval_steps ({eval_steps_val}) for load_best_model_at_end.")
+        save_steps_val = eval_steps_val
+
+    eff_batch = max(1, per_device_bs * grad_accum)
+    est_total_steps = max_steps if max_steps > 0 else max(1, int((len(train_ds) + eff_batch - 1) // eff_batch * num_epochs))
+    if est_total_steps < save_steps_val:
+        print(
+            f"[{run_id}] Note: estimated total steps ({est_total_steps}) < save_steps ({save_steps_val}); "
+            "lowering eval_steps/save_steps may help capture intermediate checkpoints on small datasets."
+        )
+
     sft_kwargs: dict[str, Any] = {
         "output_dir": str(out_dir),
-        "per_device_train_batch_size": int(profile.get("per_device_train_batch_size", 4)),
-        "per_device_eval_batch_size": max(1, int(profile.get("per_device_train_batch_size", 4)) // 2),
-        "gradient_accumulation_steps": int(profile.get("gradient_accumulation_steps", 8)),
+        "per_device_train_batch_size": per_device_bs,
+        "per_device_eval_batch_size": max(1, per_device_bs // 2),
+        "gradient_accumulation_steps": grad_accum,
         "learning_rate": lr,
         "weight_decay": float(opt_cfg.get("weight_decay", 0.01)),
         "warmup_ratio": float(opt_cfg.get("warmup_ratio", 0.05)),
         "lr_scheduler_type": str(opt_cfg.get("lr_scheduler_type", "cosine")),
         "max_grad_norm": float(opt_cfg.get("max_grad_norm", 1.0)),
-        "num_train_epochs": float(opt_cfg.get("num_train_epochs", 3)),
+        "num_train_epochs": num_epochs,
         "max_steps": max_steps,
         "logging_steps": int(opt_cfg.get("logging_steps", 10)),
         "save_strategy": "steps",
-        "save_steps": int(opt_cfg.get("save_steps", 100)),
+        "save_steps": save_steps_val,
         "save_total_limit": int(opt_cfg.get("save_total_limit", 3)),
         "eval_strategy": "steps" if val_ds is not None else "no",
-        "eval_steps": int(opt_cfg.get("eval_steps", 100)) if val_ds is not None else None,
-        "load_best_model_at_end": bool(opt_cfg.get("load_best_model_at_end", True)) if val_ds is not None else False,
+        "eval_steps": eval_steps_val,
+        "load_best_model_at_end": load_best,
         "metric_for_best_model": str(opt_cfg.get("metric_for_best_model", "eval_loss")) if val_ds is not None else None,
         "bf16": precision == "bf16",
         "fp16": precision == "fp16",
@@ -223,10 +244,16 @@ def run_training(
         trainer = SFTTrainer(tokenizer=tokenizer, **trainer_kwargs)
 
     resume_path: str | bool | None = None
-    if resume_from_checkpoint == "auto":
-        resume_path = find_latest_checkpoint(out_dir)
-    elif isinstance(resume_from_checkpoint, (str, bool)):
-        resume_path = resume_from_checkpoint
+    if isinstance(resume_from_checkpoint, str):
+        norm_resume = resume_from_checkpoint.strip().lower()
+        if norm_resume == "auto":
+            resume_path = find_latest_checkpoint(out_dir)
+        elif norm_resume in ("", "none", "false"):
+            resume_path = None
+        else:
+            resume_path = resume_from_checkpoint.strip()
+    elif isinstance(resume_from_checkpoint, bool):
+        resume_path = find_latest_checkpoint(out_dir) if resume_from_checkpoint else None
     if resume_path:
         print(f"[{run_id}] Resuming from checkpoint: {resume_path}")
 

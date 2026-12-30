@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import shutil
 import sys
 from pathlib import Path
 
@@ -35,6 +36,10 @@ def export_model(
         tok = AutoTokenizer.from_pretrained(str(src_dir) if (src_dir / "tokenizer_config.json").exists() else base_model_id)
         merged.save_pretrained(str(dest), safe_serialization=True)
         tok.save_pretrained(str(dest))
+    elif adapter_cfg.exists() and not merge_lora:
+        print(f"[EXPORT] Copying unmerged LoRA adapter from {src_dir} -> {dest}")
+        if src_dir.resolve() != dest.resolve():
+            shutil.copytree(src_dir, dest, dirs_exist_ok=True)
     else:
         print(f"[EXPORT] Saving standalone model from {src_dir} -> {dest}")
         model = AutoModelForCausalLM.from_pretrained(str(src_dir), dtype=torch.bfloat16, device_map="cpu")
@@ -44,10 +49,19 @@ def export_model(
 
     status = "exported"
     if validate_reload:
-        reloaded = AutoModelForCausalLM.from_pretrained(str(dest), dtype=torch.bfloat16, device_map="cpu")
-        n_params = sum(p.numel() for p in reloaded.parameters())
-        print(f"[VALIDATE] Independent reload OK ({n_params:,} params)")
-        status = f"validated_reload_{n_params}"
+        if adapter_cfg.exists() and not merge_lora:
+            from peft import PeftModel
+
+            base = AutoModelForCausalLM.from_pretrained(base_model_id, dtype=torch.bfloat16, device_map="cpu")
+            reloaded = PeftModel.from_pretrained(base, str(dest))
+            n_params = sum(p.numel() for p in reloaded.parameters())
+            print(f"[VALIDATE] Unmerged LoRA adapter reload OK ({n_params:,} total params)")
+            status = f"validated_adapter_reload_{n_params}"
+        else:
+            reloaded = AutoModelForCausalLM.from_pretrained(str(dest), dtype=torch.bfloat16, device_map="cpu")
+            n_params = sum(p.numel() for p in reloaded.parameters())
+            print(f"[VALIDATE] Independent reload OK ({n_params:,} params)")
+            status = f"validated_reload_{n_params}"
 
     print("\nOptional downstream quantization/edge commands:")
     print(f"  MLX (Apple Silicon): mlx_lm.convert --hf-path {dest} --quantize")

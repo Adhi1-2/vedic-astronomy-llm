@@ -1,50 +1,55 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "files": [
     {
       "path": "/Users/adhinans/Desktop/LLM/vedic-astronomy-llm/data/training/domain_knowledge.jsonl",
-      "rows": 22,
-      "sha256": "885ff4c25a5f71e6caa965fd6aa4a687c694085f5327ccee2bfd1df852914237"
+      "rows": 71,
+      "sha256": "ab89e80f4806ae8ce2616cf288450837e8c46c02f75970919dd230ff4219ecd9"
     },
     {
       "path": "/Users/adhinans/Desktop/LLM/vedic-astronomy-llm/data/training/mathematical_reasoning.jsonl",
-      "rows": 12,
-      "sha256": "e8bab7e0d71831a2292483f3a8c16a11267d11cd8e892d078593f0a7767ce3ea"
+      "rows": 41,
+      "sha256": "93661f6c2af09ed546ba38df88b32aaf97a4e19f729c130a5784cf2c899816b8"
     },
     {
       "path": "/Users/adhinans/Desktop/LLM/vedic-astronomy-llm/data/training/sanskrit_understanding.jsonl",
-      "rows": 18,
-      "sha256": "e5ce156ec713ab0ad69ab4d65347fe2fe22effa6e89a0dd76a6709bf7c3fec68"
+      "rows": 40,
+      "sha256": "d2329c2f966adc0eb1fd538cba963fc14c4355bf371d99568fd10816db748e02"
     },
     {
       "path": "/Users/adhinans/Desktop/LLM/vedic-astronomy-llm/data/training/instruction_following.jsonl",
-      "rows": 4,
-      "sha256": "1b0e022ee36db69aa51f7a30a90df53646db00009609d3ca1aa023663405a1a5"
+      "rows": 8,
+      "sha256": "2f75237d0136d7ed9a240aa1552896b11812996cae5dcc1aa18e001f83f191f0"
     },
     {
       "path": "/Users/adhinans/Desktop/LLM/vedic-astronomy-llm/data/training/source_based_qa.jsonl",
-      "rows": 3,
-      "sha256": "3196cbac8b1be29416bd453adf70b9e6721b9a8ab6a8afb849a51a2f9ec7a42b"
+      "rows": 6,
+      "sha256": "97027641f9e8ae87a0389eed1a4cd9645814c0d8eff1f4f92c3c71d2379223a4"
     },
     {
       "path": "/Users/adhinans/Desktop/LLM/vedic-astronomy-llm/data/training/scientific_comparison.jsonl",
-      "rows": 3,
-      "sha256": "ac218969efb782eb022f8517701b54505198e1174f9eb1f815345349a98605e4"
+      "rows": 10,
+      "sha256": "2e1afb1bbe1b3068eee430c8c1f551c9db3299a779f4905b501f2b487a7d6098"
     },
     {
       "path": "/Users/adhinans/Desktop/LLM/vedic-astronomy-llm/data/training/general_retention_replay.jsonl",
-      "rows": 6,
-      "sha256": "e3ae1753dcf3c735e0b58bbe1facb8e63d4739fbf373c4694234e944b454f20f"
+      "rows": 10,
+      "sha256": "a47ec47f0c7c3a99d1b1f0ba6d061cb22eb37170de4757f7447ae853cb4abcd7"
+    },
+    {
+      "path": "/Users/adhinans/Desktop/LLM/vedic-astronomy-llm/data/training/dpo_preferences.jsonl",
+      "rows": 5,
+      "sha256": "5f303f6826af5f8f138de6ab89832bbfaa21ba4c9ad86bb93804cd7f3a3e69a0"
     },
     {
       "path": "/Users/adhinans/Desktop/LLM/vedic-astronomy-llm/data/evaluation/vedic_astronomy_benchmark.jsonl",
-      "rows": 12,
-      "sha256": "f585eaa14e47ba8a7791ea3eaf853f689883e7b36e42065c75e7dfe923436ab1"
+      "rows": 32,
+      "sha256": "9b54485a3ebbda8c3b642a41538789940e40b2e050e8b30db2f93de2cf72c61a"
     },
     {
       "path": "/Users/adhinans/Desktop/LLM/vedic-astronomy-llm/data/evaluation/general_retention.jsonl",
-      "rows": 2,
-      "sha256": "0f1fac9a5a5403f4110c655daf2fe981b6499435979446da611cd7a2d59ae65e"
+      "rows": 4,
+      "sha256": "ba190c4e3f480c6e5cdaba65a669a5363f8c64f41d5827559700e331a3af3b37"
     }
   ]
 }

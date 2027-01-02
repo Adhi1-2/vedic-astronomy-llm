@@ -23,6 +23,10 @@ def test_hybrid_engine_routes_date_and_sanskrit():
     assert len(res_sa["tool_outputs"]) >= 1
     assert "mandocca" in str(res_sa["tool_outputs"]).lower()
 
+    res_pl = eng.answer("Compute the surya_siddhanta sphuṭa Mars longitude on 2026-08-15")
+    assert len(res_pl["tool_outputs"]) >= 1
+    assert res_pl["tool_outputs"][0]["tool"] == "calculate_siddhanta_planets"
+
 
 def test_evaluation_metrics():
     assert exact_match("1,577,917,828", "1577917828") == 0.0  # comma differs under space replace

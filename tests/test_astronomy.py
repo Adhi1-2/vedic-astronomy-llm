@@ -50,11 +50,30 @@ def test_manda_correction_zero_at_apsides():
 
 
 def test_siddhanta_positions_bounded():
+    from src.astronomy.siddhanta import lunar_latitude_deg, sighra_correction_deg
+
     jd = gregorian_to_jd(2026, 2, 17, 6.0, 5.5)
     pos = compute_siddhanta_positions(jd, model="surya_siddhanta")
     assert 0.0 <= pos["sun_true_sidereal_deg"] < 360.0
     assert 0.0 <= pos["moon_true_sidereal_deg"] < 360.0
     assert 0.0 <= pos["rahu_deg"] < 360.0
+    assert -4.51 <= pos["moon_latitude_deg"] <= 4.51
+    assert set(pos["true_planets"].keys()) == {"mars", "mercury", "jupiter", "venus", "saturn"}
+    for pdata in pos["true_planets"].values():
+        assert 0.0 <= pdata["true_sidereal_deg"] < 360.0
+
+    # Venus max śīghra elongation with 262°/260° epicycle must be ~45°–47°
+    max_venus = sighra_correction_deg(0.0, 115.0, 262.0, 260.0)
+    assert 40.0 < max_venus < 48.0
+    # Lunar latitude peaks at 4.5° (270') when 90° from ascending node
+    assert abs(lunar_latitude_deg(90.0, 0.0, 4.5) - 4.5) < 1e-6
+
+
+def test_calculate_siddhanta_planets_tool():
+    res = execute_tool("calculate_siddhanta_planets", {"year": 2026, "month": 8, "day": 15, "model": "surya_siddhanta"})
+    assert res["ok"] is True
+    assert "mars" in res["result"]["true_planets"]
+    assert "moon_latitude_deg" in res["result"]
 
 
 def test_panchanga_all_methods():
@@ -72,6 +91,10 @@ def test_compare_models_and_eclipse_window():
     # April 8, 2024 was a famous total solar eclipse!
     ec = check_eclipse_condition(2024, 4, 8, hour=18.0, tz_offset_hours=0.0)
     assert ec["status"] == "possible_solar_eclipse_window"
+    assert abs(ec["moon_latitude_deg"]) <= 1.65
+    # June 15, 2026 is not an eclipse
+    ec_neg = check_eclipse_condition(2026, 6, 15, hour=12.0, tz_offset_hours=0.0)
+    assert ec_neg["status"] == "no_eclipse_condition"
 
 
 def test_ayana_ritu_and_tools():

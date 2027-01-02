@@ -75,8 +75,74 @@ def manda_correction_deg(mean_lon_deg: float, mandocca_deg: float, even_epi_deg:
     return math.degrees(math.asin(val))
 
 
+def sighra_correction_deg(planet_lon_deg: float, sighrocca_deg: float, even_epi_deg: float, odd_epi_deg: float) -> float:
+    """Compute classical *śīghra-phala* (synodic/heliocentric-to-geocentric correction).
+
+    Per Sūrya Siddhānta Ch. II, vv. 39–41:
+      k = sighrocca - planet_lon
+      periphery = even - (even - odd) * |sin(k)|
+      r = periphery / 360
+      tan(phala) = (r * sin(k)) / (1 + r * cos(k))
+    """
+    k_rad = math.radians(_norm360(sighrocca_deg - planet_lon_deg))
+    sin_k = math.sin(k_rad)
+    cos_k = math.cos(k_rad)
+    periphery = even_epi_deg - (even_epi_deg - odd_epi_deg) * abs(sin_k)
+    r = periphery / 360.0
+    return math.degrees(math.atan2(r * sin_k, 1.0 + r * cos_k))
+
+
+def lunar_latitude_deg(moon_lon_deg: float, rahu_lon_deg: float, max_lat_deg: float = 4.5) -> float:
+    """Approximate lunar ecliptic latitude (*śara* / *vikṣepa*).
+
+    Classical Sūrya Siddhānta uses max latitude 270' = 4.5°; modern IAU uses ~5.145°.
+    """
+    arg = math.radians(_norm360(moon_lon_deg - rahu_lon_deg))
+    return math.degrees(math.asin(math.sin(math.radians(max_lat_deg)) * math.sin(arg)))
+
+
+def _true_planet_four_step(
+    mean_planet_deg: float,
+    mandocca_deg: float,
+    sighrocca_deg: float,
+    manda_epi: tuple[float, float],
+    sighra_epi: tuple[float, float],
+) -> dict[str, float]:
+    """Apply classical 4-step *sphuṭa* procedure (Sūrya Siddhānta Ch. II, vv. 43–45).
+
+    1. Half śīghra correction -> p1
+    2. Half manda correction  -> p2
+    3. Full manda correction from p2 applied to original mean -> p3
+    4. Full śīghra correction from p3 applied to p3 -> true geocentric longitude
+    """
+    s1 = sighra_correction_deg(mean_planet_deg, sighrocca_deg, sighra_epi[0], sighra_epi[1])
+    p1 = _norm360(mean_planet_deg + 0.5 * s1)
+
+    m1 = manda_correction_deg(p1, mandocca_deg, manda_epi[0], manda_epi[1])
+    p2 = _norm360(p1 + 0.5 * m1)
+
+    m2 = manda_correction_deg(p2, mandocca_deg, manda_epi[0], manda_epi[1])
+    p3 = _norm360(mean_planet_deg + m2)
+
+    s2 = sighra_correction_deg(p3, sighrocca_deg, sighra_epi[0], sighra_epi[1])
+    true_lon = _norm360(p3 + s2)
+
+    return {
+        "mean_deg": round(_norm360(mean_planet_deg), 4),
+        "sighrocca_deg": round(_norm360(sighrocca_deg), 4),
+        "manda_phala_deg": round(m2, 4),
+        "sighra_phala_deg": round(s2, 4),
+        "true_sidereal_deg": round(true_lon, 4),
+    }
+
+
 def compute_siddhanta_positions(jd: float, model: str = "surya_siddhanta") -> dict[str, Any]:
-    """Compute traditional mean and *manda*-corrected sidereal longitudes for a Julian Day."""
+    """Compute traditional mean and *sphuṭa* (true) sidereal longitudes for a Julian Day.
+
+    Applies *manda* correction for Sun/Moon and classical 4-step *manda + śīghra*
+    correction for Mars, Mercury, Jupiter, Venus, and Saturn (using Sūrya Siddhānta
+    epicycle/mandocca tables when `model='aryabhatiya'` lacks per-planet constants).
+    """
     c = get_model_constants(model)
     days = c["civil_days"]
     revs = c["revolutions"]
@@ -108,6 +174,32 @@ def compute_siddhanta_positions(jd: float, model: str = "surya_siddhanta") -> di
     true_sun = _norm360(mean_lon["sun"] + sun_manda)
     true_moon = _norm360(mean_lon["moon"] + moon_manda)
     ketu = _norm360(mean_lon["rahu"] + 180.0)
+    max_lat = float(c.get("moon_max_latitude_deg", SURYA_SIDDHANTA["moon_max_latitude_deg"]))
+    moon_lat = lunar_latitude_deg(true_moon, mean_lon["rahu"], max_lat_deg=max_lat)
+
+    # Classical 4-step sphuṭa longitudes for the 5 star-planets (tārāgrahas)
+    # Fallback to Sūrya Siddhānta epicycle/mandocca tables for Āryabhaṭīya if missing.
+    ss_ref = SURYA_SIDDHANTA
+    manda_tbl = c.get("manda_epicycles", {})
+    sighra_tbl = c.get("sighra_epicycles", ss_ref["sighra_epicycles"])
+    mandocca_tbl = c.get("epoch_mandocca_deg", ss_ref["epoch_mandocca_deg"])
+
+    planet_inputs = {
+        "mars": (mean_lon["mars"], mean_lon["sun"]),
+        "mercury": (mean_lon["sun"], mean_lon["mercury_sighra"]),
+        "jupiter": (mean_lon["jupiter"], mean_lon["sun"]),
+        "venus": (mean_lon["sun"], mean_lon["venus_sighra"]),
+        "saturn": (mean_lon["saturn"], mean_lon["sun"]),
+    }
+    true_planets: dict[str, dict[str, float]] = {}
+    for pname, (mp, sp) in planet_inputs.items():
+        true_planets[pname] = _true_planet_four_step(
+            mean_planet_deg=mp,
+            mandocca_deg=float(mandocca_tbl.get(pname, ss_ref["epoch_mandocca_deg"][pname])),
+            sighrocca_deg=sp,
+            manda_epi=manda_tbl.get(pname, ss_ref["manda_epicycles"][pname]),
+            sighra_epi=sighra_tbl.get(pname, ss_ref["sighra_epicycles"][pname]),
+        )
 
     return {
         "method": model,
@@ -121,6 +213,7 @@ def compute_siddhanta_positions(jd: float, model: str = "surya_siddhanta") -> di
         "moon_mean_sidereal_deg": round(mean_lon["moon"], 4),
         "moon_true_sidereal_deg": round(true_moon, 4),
         "moon_manda_phala_deg": round(moon_manda, 4),
+        "moon_latitude_deg": round(moon_lat, 4),
         "moon_apogee_deg": round(mean_lon["moon_apogee"], 4),
         "rahu_deg": round(mean_lon["rahu"], 4),
         "ketu_deg": round(ketu, 4),
@@ -131,9 +224,11 @@ def compute_siddhanta_positions(jd: float, model: str = "surya_siddhanta") -> di
             "venus_sighra": round(mean_lon["venus_sighra"], 4),
             "saturn": round(mean_lon["saturn"], 4),
         },
+        "true_planets": true_planets,
         "note": (
-            "Traditional geocentric nirayaṇa (sidereal) calculation using Mahāyuga integers "
-            "and manda epicycle correction. Planets beyond Sun/Moon report mean longitudes "
-            "(śīghra correction for true geocentric planetary positions is omitted in this v0.1 engine)."
+            "Traditional geocentric nirayaṇa (sidereal) calculation using Mahāyuga integers, "
+            "manda epicycle correction (Sun/Moon), and classical 4-step manda+śīghra correction "
+            "(Mars, Mercury, Jupiter, Venus, Saturn) with lunar ecliptic latitude (vikṣepa). "
+            "Note: Āryabhaṭīya falls back to Sūrya Siddhānta planetary epicycle/mandocca tables."
         ),
     }

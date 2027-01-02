@@ -31,12 +31,27 @@ SURYA_SIDDHANTA = {
         "venus": (12.0, 11.0),
         "saturn": (49.0, 48.0),
     },
-    # Approximate mandocca (apogee) longitudes near Kali Yuga epoch (Ch. I, vv. 41-42)
-    "epoch_mandocca_deg": {
-        "sun": 77.2833,   # ~77°17' (slow drift: 387 rev / Kalpa)
-        "moon": 90.0,     # Exact starting assumption at Kali Yuga epoch
-        "rahu": 180.0,    # Ascending node at 180° at Kali Yuga epoch
+    # Śīghra epicycle peripheries (degrees): (even_quadrant, odd_quadrant) — Ch. II, vv. 38–41
+    "sighra_epicycles": {
+        "mars": (235.0, 232.0),
+        "mercury": (133.0, 132.0),
+        "jupiter": (70.0, 72.0),
+        "venus": (262.0, 260.0),
+        "saturn": (39.0, 40.0),
     },
+    # Approximate mandocca (apogee) longitudes (Ch. I, vv. 41–42; Burgess 1860 table)
+    "epoch_mandocca_deg": {
+        "sun": 77.2833,        # ~77°17' (slow drift: 387 rev / Kalpa)
+        "moon": 90.0,          # Exact starting assumption at Kali Yuga epoch
+        "rahu": 180.0,         # Ascending node at 180° at Kali Yuga epoch
+        "mars": 130.0,         # ~130°00'
+        "mercury": 220.4333,   # ~220°26'
+        "jupiter": 171.2667,   # ~171°16'
+        "venus": 79.8167,      # ~79°49'
+        "saturn": 236.6167,    # ~236°37'
+    },
+    # Maximum lunar orbital latitude (vikṣepa) — Ch. I, v. 68 / Ch. IV
+    "moon_max_latitude_deg": 4.5,  # 270' = 4°30'
     # Slow apogee revolutions per Kalpa (1000 Mahāyugas) for Sun
     "apogee_rev_per_kalpa": {
         "sun": 387,
@@ -85,6 +100,7 @@ MODERN_REFERENCE = {
     "anomalistic_month_days": 27.554549878,
     "precession_arcsec_per_year": 50.290966,
     "lahiri_ayanamsha_j2000_deg": 23.853056,  # ~23°51'11" at J2000.0 (approx Chitra Paksha)
+    "moon_inclination_deg": 5.145,            # ~5°09' modern lunar orbital inclination to ecliptic
 }
 
 # --- Vedāṅga Jyotiṣa (Lagadha) 5-year yuga ---

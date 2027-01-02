@@ -29,6 +29,7 @@ def prepare_splits(
         "source_based_qa.jsonl",
         "scientific_comparison.jsonl",
         "general_retention_replay.jsonl",
+        "mined_corpus_qa.jsonl",
     ]
     all_rows = []
     for fn in source_files:
@@ -51,7 +52,7 @@ def prepare_splits(
         audit_path.write_text(json.dumps(audit, indent=2), encoding="utf-8")
         print(f"[AUDIT] Train vs Benchmark contamination rate: {audit['contamination_rate']:.2%} ({audit['flagged_count']} flagged)")
 
-    manifest = write_dataset_manifest([p_train, p_val, p_test], splits_dir / "splits_manifest.json", version="0.1.0")
+    manifest = write_dataset_manifest([p_train, p_val, p_test], splits_dir / "splits_manifest.json", version="0.2.0")
     print(f"[SPLITS] train={len(train)} val={len(val)} test={len(test)} | manifest={manifest}")
     return {"train": len(train), "val": len(val), "test": len(test), "audit": audit}
 

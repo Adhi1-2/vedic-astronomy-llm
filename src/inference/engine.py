@@ -51,10 +51,18 @@ class HybridVedicAstronomyEngine:
                 outputs.append(execute_tool("compare_astronomical_models", {"year": y, "month": m, "day": d}))
             elif "eclipse" in low or "grahaṇa" in low or "grahana" in low:
                 outputs.append(execute_tool("check_eclipse_condition", {"year": y, "month": m, "day": d}))
+            elif any(p in low for p in ("mars", "mercury", "jupiter", "venus", "saturn", "sphuta", "sphuṭa", "sighra", "śīghra")):
+                model_name = "aryabhatiya" if "aryabhat" in low else "surya_siddhanta"
+                outputs.append(execute_tool("calculate_siddhanta_planets", {"year": y, "month": m, "day": d, "model": model_name}))
             elif "ahargana" in low or "ahargaṇa" in low or "julian" in low or "saka" in low or "vikrama" in low:
                 outputs.append(execute_tool("convert_calendar_date", {"year": y, "month": m, "day": d}))
             else:
-                method = "surya_siddhanta" if "surya siddhanta" in low else "modern_analytical"
+                if "aryabhat" in low:
+                    method = "aryabhatiya"
+                elif "surya siddhanta" in low or "surya_siddhanta" in low or "sūrya siddhānta" in low:
+                    method = "surya_siddhanta"
+                else:
+                    method = "modern_analytical"
                 outputs.append(execute_tool("calculate_panchanga", {"year": y, "month": m, "day": d, "method": method}))
         else:
             if any(k in low for k in ("mahayuga", "mahāyuga", "1577917828", "1577917500", "sidereal year", "revolutions")):

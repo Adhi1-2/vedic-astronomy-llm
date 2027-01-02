@@ -4,10 +4,23 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
-from .calendar import convert_calendar_date
+from .calendar import convert_calendar_date, gregorian_to_jd
 from .eclipses import check_eclipse_condition
 from .panchanga import calculate_panchanga, compare_astronomical_models
-from .siddhanta import derived_mahayuga_identities
+from .siddhanta import compute_siddhanta_positions, derived_mahayuga_identities
+
+
+def calculate_siddhanta_planets(
+    year: int,
+    month: int,
+    day: int,
+    hour: float = 6.0,
+    tz_offset_hours: float = 5.5,
+    model: str = "surya_siddhanta",
+) -> dict[str, Any]:
+    """Compute Sun, Moon, Rāhu/Ketu, lunar latitude, and 4-step sphuṭa planets."""
+    jd = gregorian_to_jd(year, month, day, hour, tz_offset_hours)
+    return compute_siddhanta_positions(jd, model=model)
 
 TOOL_SCHEMAS: list[dict[str, Any]] = [
     {
@@ -53,6 +66,18 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
         },
     },
     {
+        "name": "calculate_siddhanta_planets",
+        "description": "Compute classical Sūrya Siddhānta or Āryabhaṭīya true geocentric (sphuṭa) longitudes for Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rāhu/Ketu, and lunar latitude (vikṣepa).",
+        "parameters": {
+            "year": "int",
+            "month": "int",
+            "day": "int",
+            "hour": "float (default 6.0)",
+            "tz_offset_hours": "float (default 5.5)",
+            "model": "str ('surya_siddhanta' | 'aryabhatiya')",
+        },
+    },
+    {
         "name": "convert_calendar_date",
         "description": "Convert Gregorian date to Julian Day, Kali Yuga Ahargaṇa, approximate Śaka/Vikrama Saṁvat years, and Vāra.",
         "parameters": {
@@ -70,6 +95,7 @@ TOOL_DISPATCH: dict[str, Callable[..., dict[str, Any]]] = {
     "compare_astronomical_models": compare_astronomical_models,
     "get_siddhanta_identities": derived_mahayuga_identities,
     "check_eclipse_condition": check_eclipse_condition,
+    "calculate_siddhanta_planets": calculate_siddhanta_planets,
     "convert_calendar_date": convert_calendar_date,
 }
 

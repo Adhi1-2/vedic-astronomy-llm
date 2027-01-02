@@ -1,20 +1,20 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "files": [
     {
       "path": "data/training/splits/train.jsonl",
-      "rows": 50,
-      "sha256": "dfc200ed491d1c92663d6db95467e71409cc9ed1929870f5b783776b7b9c06bb"
+      "rows": 148,
+      "sha256": "6da7cff32a9116ac861cbd562a5c4ce1148d8e5aea22742b332ca0513644d9ab"
     },
     {
       "path": "data/training/splits/val.jsonl",
-      "rows": 9,
-      "sha256": "d788efc5f8ae744d8bc4b4fe7f913be6d76f63cec6fc7b0d048f73cf1a274a56"
+      "rows": 19,
+      "sha256": "6729cd6d8739cfedab71a2150dc7be3ecde388a00bc150f76822196c0a76538e"
     },
     {
       "path": "data/training/splits/test.jsonl",
-      "rows": 9,
-      "sha256": "8b94778352314de4dcc7985a582e494b852d74732bb760789b8095ba88351fae"
+      "rows": 19,
+      "sha256": "f0e7be37cc37a81bf64ed6a8da0510145c093a2db3c31d6e9b9bb051a711a2b5"
     }
   ]
 }
